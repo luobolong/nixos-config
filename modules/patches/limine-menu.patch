@@ -1,0 +1,88 @@
+--- a/limine-install.py
++++ b/limine-install.py
+@@ -312,10 +312,15 @@
+     return entry
+ 
+ 
+-def config_entry(levels: int, bootspec: BootSpec, label: str, time: str) -> str:
++def config_entry(
++    levels: int, bootspec: BootSpec, label: str, time: Optional[str] = None
++) -> str:
+     entry = "/" * levels + label + "\n"
+     entry += "protocol: linux\n"
+-    entry += f"comment: {bootspec.label}, built on {time}\n"
++    comment = bootspec.label
++    if time is not None:
++        comment += f", built on {time}"
++    entry += f"comment: {comment}\n"
+     entry += "kernel_path: " + get_kernel_uri(bootspec.kernel) + "\n"
+     entry += (
+         "cmdline: "
+@@ -550,11 +555,9 @@
+     hash_mismatch_panic = bool_to_yes_no(config("panicOnChecksumMismatch"))
+     graphics = bool_to_yes_no(config("style", "graphicalTerminal", "enable"))
+ 
+-    last_gen = get_gens()[-1]
+-    last_gen_json = json.load(
+-        open(os.path.join(get_system_path("system", last_gen), "boot.json"), "r")
+-    )
+-    last_gen_boot_spec = bootjson_to_bootspec(last_gen_json)
++    # Use the requested system, which can also be a rollback target.
++    with open(os.path.join(sys.argv[1], "boot.json"), "r") as file:
++        target_boot_spec = bootjson_to_bootspec(json.load(file))
+ 
+     config_file = str(config("extraConfig")) + "\n"
+     config_file += textwrap.dedent(f"""
+@@ -562,7 +565,7 @@
+         editor_enabled: {editor_enabled}
+         hash_mismatch_panic: {hash_mismatch_panic}
+         graphics: {graphics}
+-        default_entry: {3 if len(last_gen_boot_spec.specialisations.items()) > 0 else 2}
++        default_entry: 1
+     """)
+ 
+     for wallpaper in config("style", "wallpapers"):
+@@ -627,11 +630,13 @@
+         # {config("distroName")} boot entries start here
+     """)
+ 
++    config_file += config_entry(1, target_boot_spec, str(config("distroName")))
++
+     for profile, gens in profiles:
+         group_name = (
+-            "default profile" if profile == "system" else f"profile '{profile}'"
+-        )
+-        config_file += f"/+{config('distroName')} {group_name}\n"
++            "(All generations)" if profile == "system" else f"(Profile '{profile}')"
++        )
++        config_file += f"/{config('distroName')} {group_name}\n"
+ 
+         isFirst = True
+ 
+@@ -695,7 +700,7 @@
+             b2sum.update(config_file.strip().encode())
+             try:
+                 subprocess.run(
+-                    [limine_binary, "enroll-config", dest_path, b2sum.hexdigest()]
++                    [limine_binary, "enroll-config", dest_path, b2sum.hexdigest()], check=True
+                 )
+             except:
+                 print("error: failed to enroll limine config.", file=sys.stderr)
+@@ -708,7 +713,7 @@
+             ):
+                 print("auto generating keys")
+                 try:
+-                    subprocess.run([sbctl, "create-keys"])
++                    subprocess.run([sbctl, "create-keys"], check=True)
+                 except:
+                     print("error: failed to create keys", file=sys.stderr)
+                     sys.exit(1)
+@@ -725,7 +730,7 @@
+ 
+             print("signing limine...")
+             try:
+-                subprocess.run([sbctl, "sign", dest_path])
++                subprocess.run([sbctl, "sign", dest_path], check=True)
+             except:
+                 print("error: failed to sign limine", file=sys.stderr)
+                 sys.exit(1)

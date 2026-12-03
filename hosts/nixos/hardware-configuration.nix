@@ -45,12 +45,8 @@
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
 
-  boot.refindChainloader = {
-    enable = true;
-    # Windows Boot Manager resides on a separate ESP; use its PARTUUID to
-    # prevent rEFInd from selecting the wrong partition.
-    windowsEfiPartuuid = "991a77db-c316-4f75-b9df-bc05e179a798";
-  };
+  # Windows Boot Manager resides on a separate ESP.
+  boot.loader.limine.windowsEfiPartuuid = "991a77db-c316-4f75-b9df-bc05e179a798";
 
   # This host's local exFAT data disk. Use its filesystem UUID rather than the
   # unstable /dev/sda name, and do not block boot if the disk is unavailable.

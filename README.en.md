@@ -24,11 +24,11 @@ This repository is a complete personal machine configuration, not a hardware-neu
 | Desktop sessions | Hyprland, niri, and Mango |
 | Login manager | greetd + Noctalia Greeter |
 | System filesystem | Btrfs with zstd compression and Snapper |
-| Boot chain | rEFInd → systemd-boot / Lanzaboote → UKI |
+| Boot chain | Limine with Secure Boot |
 
 Highlights:
 
-- A single Flake composes NixOS, Home Manager, Lanzaboote, sops-nix, and Noctalia.
+- A single Flake composes NixOS, Home Manager, Limine, sops-nix, and Noctalia.
 - Hyprland dynamic tiling, niri scrollable tiling, and Mango layouts with tags are available.
 - Noctalia provides the bar, launcher, clipboard, notifications, wallpaper, and session UI.
 - Fcitx5 with Rime Ice provides Chinese and English input.
@@ -74,12 +74,12 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 ├── modules/
 │   ├── core.nix                      # Users, Nix, kernel, SSH, system tools
 │   ├── desktop.nix                   # Wayland sessions, audio, Bluetooth, IME, fonts
-│   ├── refind.nix                    # rEFInd and Lanzaboote installer chain
+│   ├── limine.nix                    # Limine dual boot and Secure Boot
+│   ├── patches/                     # Limine installer patch
 │   ├── snapper.nix                   # Root/home configs; automatic snapshots and cleanup disabled
 │   ├── clash-verge.nix               # Clash Verge service and TUN settings
 │   ├── secrets.nix                   # sops-nix Age key source
-│   ├── fonts.conf                    # Fontconfig font priorities
-│   └── scripts/                      # rEFInd and Lanzaboote installers
+│   └── fonts.conf                    # Fontconfig font priorities
 ├── home/
 │   ├── default.nix                   # Home Manager, applications, theming, services
 │   ├── hyprland.lua                  # Hyprland Lua configuration
@@ -135,7 +135,7 @@ The <code>laptop</code> branch additionally loads a corrected EDID for the Lenov
 
 #### Windows ESP
 
-rEFInd locates Windows Boot Manager through the GPT PARTUUID of the Windows ESP. Find the actual value and update <code>windowsEfiPartuuid</code> in <code>hosts/nixos/hardware-configuration.nix</code>:
+Limine locates Windows Boot Manager through the GPT PARTUUID of the Windows ESP. Find the actual value and update <code>boot.loader.limine.windowsEfiPartuuid</code> in <code>hosts/nixos/hardware-configuration.nix</code>:
 
 ~~~bash
 lsblk -o PATH,SIZE,FSTYPE,LABEL,PARTUUID,PARTLABEL,MOUNTPOINTS
@@ -153,7 +153,7 @@ Do not deploy this repository unchanged without checking all of the following:
 4. The labels and Btrfs subvolumes expected by <code>laptop</code> already exist; that branch does not create them.
 5. The Windows ESP PARTUUID matches the current machine, and the Windows ESP is not the Disko target.
 6. The <code>laptop</code> EDID override is only enabled on the matching Lenovo panel.
-7. The custom boot install hook updates Lanzaboote and rEFInd files on the ESP and, when EFI variable writes are allowed, puts rEFInd first in UEFI BootOrder.
+7. Limine installs to the NixOS ESP and registers a UEFI boot entry.
 8. A bootable installer, full backup, and any necessary firmware or BitLocker recovery method are ready.
 
 ### Select and validate a branch
@@ -224,7 +224,7 @@ This branch does not run Disko. It assumes that Windows already uses UEFI/GPT an
 
 | Partition | Size | Format/label | Purpose |
 |---|---:|---|---|
-| NixOS ESP | 2 GiB | FAT32, <code>NIXBOOT</code> | <code>/boot</code> and multiple UKI generations |
+| NixOS ESP | 2 GiB | FAT32, <code>NIXBOOT</code> | <code>/boot</code> and Limine boot files |
 | System | Remaining space | Btrfs, <code>nixos</code> | root, nix, and home subvolumes |
 
 1. Identify the target disk and create three new partitions only in the unallocated space released by Windows. Do not format the Windows ESP, MSR, system, or recovery partitions:
@@ -285,7 +285,7 @@ This branch does not run Disko. It assumes that Windows already uses UEFI/GPT an
    sudo reboot
    ~~~
 
-Keep Secure Boot disabled for the first reboot with either installation method. Machine-specific signing keys are generated only during the first boot, so the initial ESP contents may not all be signed yet.
+On a fresh install whose firmware does not yet trust the local signing keys, leave Secure Boot off until you enroll them. A machine that already trusts those keys can keep its Secure Boot settings.
 
 ### Apply the configuration
 
@@ -301,47 +301,20 @@ To prepare the next boot without switching the running system:
 sudo nixos-rebuild boot --flake .#nixos
 ~~~
 
-Use <code>.#NEW_HOSTNAME</code> if the host name was changed. Every rebuild runs the custom boot install hook and updates the Lanzaboote and rEFInd files. rEFInd exposes only two manually defined entries:
-
-- Windows Boot Manager.
-- systemd-boot, which selects a NixOS system generation.
+Use <code>.#NEW_HOSTNAME</code> if the host name changed. Limine boots <code>NixOS</code> by default. Expand <code>NixOS (All generations)</code> to select a retained generation. <code>Windows Boot Manager</code> starts Windows from its own EFI partition.
 
 ### Secure Boot
 
-The configuration enables Lanzaboote and automatically creates signing keys under <code>/var/lib/sbctl</code>. Firmware key enrollment is intentionally manual. Use the following sequence:
+The Limine installer uses the keys in <code>/var/lib/sbctl</code> to sign its EFI executable, which contains the hash of its boot configuration. An existing installation can reuse the same keys already trusted by firmware. To prepare the migration for the next boot, run <code>sudo nixos-rebuild boot --flake .#nixos</code>. Check the signature and firmware boot order:
 
-1. Keep Secure Boot disabled and complete the first NixOS boot. Check the automatic key service and sbctl state:
+~~~bash
+sudo sbctl verify
+sudo efibootmgr -v
+~~~
 
-   ~~~bash
-   systemctl status generate-sb-keys.service --no-pager
-   sudo sbctl status
-   ~~~
+Verify that the current NixOS generation, a previous generation, and Windows all boot from Limine before removing the old loader files and firmware entries.
 
-2. After the keys exist, build the boot entries again and inspect signatures:
-
-   ~~~bash
-   sudo nixos-rebuild boot --flake .#nixos
-   sudo sbctl verify
-   ~~~
-
-   Lanzaboote uses signed UKIs named like <code>/boot/EFI/Linux/nixos-generation-*.efi</code>. <code>sbctl verify</code> may still report raw <code>/boot/EFI/nixos/kernel-*.efi</code> files as unsigned. Focus on the UKI, systemd-boot, and rEFInd files that are actually in the boot chain.
-
-3. Reboot into firmware settings and put Secure Boot into Setup Mode. Firmware commonly does this by deleting the Platform Key (PK). Do not clear dbx or indiscriminately delete all firmware keys. Keep the BitLocker recovery key and a firmware recovery plan available.
-
-4. Return to NixOS with Secure Boot still disabled but Setup Mode active, then enroll the local keys while retaining Microsoft certificates:
-
-   ~~~bash
-   sudo sbctl enroll-keys --microsoft
-   ~~~
-
-5. Enter firmware again, enable Secure Boot, boot NixOS, and verify:
-
-   ~~~bash
-   bootctl status
-   sudo sbctl status
-   ~~~
-
-Retaining Microsoft certificates helps Windows Boot Manager and some hardware option ROMs continue to boot. Never commit the private keys in <code>/var/lib/sbctl</code> or store them in a public backup. Secure Boot authenticates the boot chain; it is not disk encryption, and the current storage setup does not enable full-disk encryption. See the [Lanzaboote setup guide](https://github.com/nix-community/lanzaboote/blob/master/docs/getting-started/prepare-your-system.md) for background.
+On a fresh installation, Limine creates missing sbctl keys during installation. Firmware enrollment is manual. Keep the BitLocker recovery key available, enroll the local keys in firmware Setup Mode using <code>sudo sbctl enroll-keys --microsoft</code> to retain the Microsoft certificates, then enable Secure Boot. Keep the private keys in <code>/var/lib/sbctl</code> out of the repository.
 
 ### First-login checks
 
