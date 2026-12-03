@@ -24,11 +24,11 @@
 | 桌面会话 | Hyprland、niri 与 Mango |
 | 登录管理器 | greetd + Noctalia Greeter |
 | 系统盘 | Btrfs，启用 zstd 压缩与 Snapper |
-| 启动链 | rEFInd → systemd-boot / Lanzaboote → UKI |
+| 启动链 | Limine（Secure Boot） |
 
 主要能力：
 
-- 使用 Flake 统一组合 NixOS、Home Manager、Lanzaboote、sops-nix 与 Noctalia。
+- 使用 Flake 统一组合 NixOS、Home Manager、Limine、sops-nix 与 Noctalia。
 - 同时提供 Hyprland 动态平铺、niri 滚动平铺和 Mango 多布局标签式会话。
 - 由 Noctalia 提供状态栏、启动器、剪贴板、通知、壁纸和会话界面。
 - 使用 Fcitx5 + Rime Ice，提供中英文输入。
@@ -74,12 +74,12 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 ├── modules/
 │   ├── core.nix                      # 用户、Nix、内核、SSH 和系统工具
 │   ├── desktop.nix                   # Wayland 会话、音频、蓝牙、输入法和字体
-│   ├── refind.nix                    # rEFInd + Lanzaboote 安装链
+│   ├── limine.nix                    # Limine 双启动与 Secure Boot
+│   ├── patches/                     # Limine 安装器补丁
 │   ├── snapper.nix                   # root/home 快照配置，关闭自动创建和清理
 │   ├── clash-verge.nix               # Clash Verge service/TUN 配置
 │   ├── secrets.nix                   # sops-nix Age 密钥来源
-│   ├── fonts.conf                    # Fontconfig 字体优先级
-│   └── scripts/                      # rEFInd 与 Lanzaboote 安装脚本
+│   └── fonts.conf                    # Fontconfig 字体优先级
 ├── home/
 │   ├── default.nix                   # Home Manager、应用、主题和用户服务
 │   ├── hyprland.lua                  # Hyprland Lua 配置
@@ -135,7 +135,7 @@ nix shell nixpkgs#mkpasswd -c mkpasswd -m sha-512
 
 #### Windows ESP
 
-rEFInd 通过 Windows ESP 的 GPT PARTUUID 定位 Windows Boot Manager。用以下命令确认实际值，再修改 <code>hosts/nixos/hardware-configuration.nix</code> 中的 <code>windowsEfiPartuuid</code>：
+Limine 通过 Windows ESP 的 GPT PARTUUID 定位 Windows Boot Manager。用以下命令确认实际值，再修改 <code>hosts/nixos/hardware-configuration.nix</code> 中的 <code>boot.loader.limine.windowsEfiPartuuid</code>：
 
 ~~~bash
 lsblk -o PATH,SIZE,FSTYPE,LABEL,PARTUUID,PARTLABEL,MOUNTPOINTS
@@ -153,7 +153,7 @@ lsblk -o PATH,SIZE,FSTYPE,LABEL,PARTUUID,PARTLABEL,MOUNTPOINTS
 4. <code>laptop</code> 的磁盘标签和根、nix、home 子卷都已存在；初始化服务只补齐 <code>/swap</code> 子卷，并需要足够的磁盘空间创建 32 GiB swapfile。
 5. Windows ESP PARTUUID 与当前机器一致，Windows ESP 没有被误选为 Disko 目标。
 6. 仅在匹配的 Lenovo 面板上启用 <code>laptop</code> EDID 覆盖。
-7. 自定义启动安装钩子会更新 ESP 中的 Lanzaboote 和 rEFInd 文件，并在允许写入 EFI 变量时把 rEFInd 放到 UEFI BootOrder 首位。
+7. Limine 会安装到 NixOS 的 ESP，并注册 UEFI 启动项。
 8. 已准备可启动安装介质、完整备份，以及必要时的固件/BitLocker 恢复手段。
 
 ### 选择与验证分支
@@ -224,7 +224,7 @@ Disko 的上游 Quickstart 同样明确说明该流程会擦除磁盘，且不�
 
 | 分区 | 大小 | 格式/标签 | 用途 |
 |---|---:|---|---|
-| NixOS ESP | 2 GiB | FAT32，<code>NIXBOOT</code> | <code>/boot</code> 与多个 UKI 代次 |
+| NixOS ESP | 2 GiB | FAT32，<code>NIXBOOT</code> | <code>/boot</code> 与 Limine 启动文件 |
 | 系统分区 | 剩余空间 | Btrfs，<code>nixos</code> | root、nix、home 子卷 |
 
 交换与休眠使用独立 <code>/swap</code> 子卷中的 32 GiB <code>/swap/swapfile</code>，由 NixOS 在首次启动或配置切换时自动创建，无需单独的 swap 分区。
@@ -290,7 +290,7 @@ Disko 的上游 Quickstart 同样明确说明该流程会擦除磁盘，且不�
 
 已有笔记本安装应用新配置后，旧 swap 分区不再由配置启用。验证命令与休眠步骤见 [笔记本 swapfile 迁移说明](docs/swapfile-hibernation.md#laptop-swapfile)。配置切换不会删除磁盘上的旧分区或自动扩容 Btrfs。
 
-两种安装方式的第一次重启都应暂时保持 Secure Boot 关闭。首次启动时才会自动生成本机签名密钥，初始 ESP 内容不一定已经全部签名。
+全新安装且固件尚未信任本机签名密钥时，保持 Secure Boot 关闭直到手动注册密钥。已有受信任密钥的机器可沿用当前设置。
 
 ### 应用配置
 
@@ -306,47 +306,20 @@ sudo nixos-rebuild switch --flake .#nixos
 sudo nixos-rebuild boot --flake .#nixos
 ~~~
 
-如果主机名已修改，请使用对应的 <code>.#新主机名</code>。每次重建都会运行自定义启动安装钩子，更新 Lanzaboote 与 rEFInd 文件。rEFInd 只显示两个手工条目：
-
-- Windows Boot Manager。
-- systemd-boot；由它选择 NixOS 系统代次。
+如果主机名已修改，请使用对应的 <code>.#新主机名</code>。Limine 菜单默认启动 <code>NixOS</code>。<code>NixOS (All generations)</code> 默认折叠，展开后可以选择保留的代次。<code>Windows Boot Manager</code> 从 Windows 自己的 EFI 分区启动。
 
 ### Secure Boot
 
-配置启用了 Lanzaboote，并在 <code>/var/lib/sbctl</code> 自动生成签名密钥；固件密钥注册被刻意保留为手工操作。建议按以下顺序启用：
+Limine 安装时使用 <code>/var/lib/sbctl</code> 中的密钥签名，并将启动配置的哈希写入已签名的 EFI 文件。迁移时可以沿用固件已信任的 sbctl 密钥，保留当前的 Secure Boot 设置。首次迁移可用 <code>sudo nixos-rebuild boot --flake .#nixos</code> 安装下一次启动使用的配置。检查签名和固件启动顺序：
 
-1. 保持 Secure Boot 关闭，完成首次 NixOS 启动。检查自动密钥服务和 sbctl 状态：
+~~~bash
+sudo sbctl verify
+sudo efibootmgr -v
+~~~
 
-   ~~~bash
-   systemctl status generate-sb-keys.service --no-pager
-   sudo sbctl status
-   ~~~
+先确认 Limine 中的 NixOS、历史代次与 Windows 都能启动，再清理旧引导文件和固件启动项。
 
-2. 密钥生成后再次构建启动项，并检查签名：
-
-   ~~~bash
-   sudo nixos-rebuild boot --flake .#nixos
-   sudo sbctl verify
-   ~~~
-
-   Lanzaboote 使用 <code>/boot/EFI/Linux/nixos-generation-*.efi</code> 形式的签名 UKI。<code>sbctl verify</code> 仍可能列出未签名的原始 <code>/boot/EFI/nixos/kernel-*.efi</code>；判断时应重点确认实际启动的 UKI、systemd-boot 与 rEFInd 文件。
-
-3. 重启进入固件设置，将 Secure Boot 切换到 Setup Mode。不同固件通常通过删除 Platform Key（PK）实现；不要清除 dbx 或笼统删除全部固件密钥。保留 BitLocker 恢复密钥和固件恢复方案。
-
-4. 回到 Secure Boot 仍关闭但处于 Setup Mode 的 NixOS，注册本机密钥并保留 Microsoft 证书：
-
-   ~~~bash
-   sudo sbctl enroll-keys --microsoft
-   ~~~
-
-5. 再次进入固件启用 Secure Boot，启动 NixOS 后验证：
-
-   ~~~bash
-   bootctl status
-   sudo sbctl status
-   ~~~
-
-保留 Microsoft 证书有助于 Windows Boot Manager 和部分硬件 Option ROM 继续启动。不要提交或备份到公共位置的 <code>/var/lib/sbctl</code> 私钥。Secure Boot 只验证启动链，不等同于磁盘加密；当前磁盘配置没有启用全盘加密。更多背景见 [Lanzaboote 安装指南](https://github.com/nix-community/lanzaboote/blob/master/docs/getting-started/prepare-your-system.md)。
+全新安装时，Limine 会在安装阶段生成缺失的 sbctl 密钥。固件注册需要手动操作。保留 BitLocker 恢复密钥，在固件 Setup Mode 下用 <code>sudo sbctl enroll-keys --microsoft</code> 注册本机密钥并保留 Microsoft 证书，然后启用 Secure Boot。不要将 <code>/var/lib/sbctl</code> 私钥提交到仓库。
 
 ### 首次登录检查
 

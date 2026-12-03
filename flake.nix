@@ -12,11 +12,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.1.0";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     audiomonitor = {
       url = "github:luobolong/audiomonitor";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -43,7 +38,6 @@
       self,
       nixpkgs,
       home-manager,
-      lanzaboote,
       sops-nix,
       ...
     }:
@@ -58,7 +52,6 @@
         inherit system;
         specialArgs = { inherit inputs hostname username; };
         modules = [
-          lanzaboote.nixosModules.lanzaboote
           sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           inputs.linuxqq-wayland-fix.nixosModules.default

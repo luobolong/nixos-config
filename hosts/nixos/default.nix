@@ -10,7 +10,7 @@
     ../../modules/clash-verge.nix
     ../../modules/core.nix
     ../../modules/desktop.nix
-    ../../modules/refind.nix
+    ../../modules/limine.nix
     ../../modules/secrets.nix
     ../../modules/snapper.nix
   ];
