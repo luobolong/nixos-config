@@ -1,0 +1,29 @@
+--- a/limine-install.py
++++ b/limine-install.py
+@@ -695,7 +700,7 @@
+             b2sum.update(config_file.strip().encode())
+             try:
+                 subprocess.run(
+-                    [limine_binary, "enroll-config", dest_path, b2sum.hexdigest()]
++                    [limine_binary, "enroll-config", dest_path, b2sum.hexdigest()], check=True
+                 )
+             except:
+                 print("error: failed to enroll limine config.", file=sys.stderr)
+@@ -708,7 +713,7 @@
+             ):
+                 print("auto generating keys")
+                 try:
+-                    subprocess.run([sbctl, "create-keys"])
++                    subprocess.run([sbctl, "create-keys"], check=True)
+                 except:
+                     print("error: failed to create keys", file=sys.stderr)
+                     sys.exit(1)
+@@ -725,7 +730,7 @@
+ 
+             print("signing limine...")
+             try:
+-                subprocess.run([sbctl, "sign", dest_path])
++                subprocess.run([sbctl, "sign", dest_path], check=True)
+             except:
+                 print("error: failed to sign limine", file=sys.stderr)
+                 sys.exit(1)

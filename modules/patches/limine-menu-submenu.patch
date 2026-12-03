@@ -1,0 +1,14 @@
+--- a/limine-install.py
++++ b/limine-install.py
+@@ -586,9 +586,9 @@
+     current_entries = []
+     for profile, gens in profiles:
+         group_name = (
+-            "generations" if profile == "system" else f"profile '{profile}'"
++            "(All generations)" if profile == "system" else f"(Profile '{profile}')"
+         )
+-        config_file += f"/+{config('distroName')} {group_name}\n"
++        config_file += f"/{config('distroName')} {group_name}\n"
+ 
+         isFirst = True
+ 

@@ -6,6 +6,11 @@
 }:
 let
   upstreamDir = /. + "${toString modulesPath}/system/boot/loader/limine";
+  installerSource = upstreamDir + "/limine-install.py";
+  # Newer nixpkgs already generates a top-level entry for the requested system.
+  hasDefaultEntry = lib.hasInfix "current_system_boot_spec = bootjson_to_bootspec" (
+    builtins.readFile installerSource
+  );
 in
 {
   disabledModules = [ "system/boot/loader/limine/limine.nix" ];
@@ -24,14 +29,17 @@ in
           replaceVarsWith =
             args:
             pkgs.replaceVarsWith (
-              if toString args.src == "${toString upstreamDir}/limine-install.py" then
+              if toString args.src == toString installerSource then
                 args
                 // {
                   src =
                     (pkgs.applyPatches {
                       name = "limine-installer-source";
                       src = upstreamDir;
-                      patches = [ ./patches/limine-menu.patch ];
+                      patches = [
+                        (if hasDefaultEntry then ./patches/limine-menu-submenu.patch else ./patches/limine-menu.patch)
+                        ./patches/limine-signing-errors.patch
+                      ];
                     })
                     + "/limine-install.py";
                 }
