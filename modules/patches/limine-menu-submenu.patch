@@ -1,6 +1,23 @@
 --- a/limine-install.py
 +++ b/limine-install.py
-@@ -586,9 +586,9 @@
+@@ -570,13 +570,15 @@
+         current_system_json = json.load(file)
+     current_system_boot_spec = bootjson_to_bootspec(current_system_json)
+ 
+-    config_file = str(config("globalConfig"))
++    default_entry = f"default_entry: {config('distroName')}\n"
++    config_file = str(config("globalConfig")).replace("default_entry: 1\n", default_entry, 1)
+ 
+     for wallpaper in config("wallpapers"):
+         config_file += (
+             f"""wallpaper: {get_copied_path_uri(wallpaper, "wallpapers")}\n"""
+         )
+ 
++    config_file += "\n" + str(config("extraEntries")).strip() + "\n"
+     config_file += textwrap.dedent(f"""
+         # {config("distroName")} boot entries start here
+     """)
+@@ -586,9 +588,9 @@
      current_entries = []
      for profile, gens in profiles:
          group_name = (
@@ -12,3 +29,12 @@
  
          isFirst = True
  
+@@ -609,8 +611,6 @@
+ 
+     config_file_path = os.path.join(limine_install_dir, "limine.conf")
+     config_file += f"\n# {config('distroName')} boot entries end here\n\n"
+-
+-    config_file += str(config("extraEntries"))
+ 
+     with open(f"{config_file_path}.tmp", "w") as file:
+         file.truncate()
