@@ -13,6 +13,7 @@
     ../../modules/mihomo.nix
     ../../modules/secrets.nix
     ../../modules/snapper.nix
+    ../../modules/sub-store.nix
   ];
 
   home-manager = {
