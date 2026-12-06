@@ -77,7 +77,7 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── limine.nix                    # Limine dual boot and Secure Boot
 │   ├── patches/                     # Limine installer patch
 │   ├── snapper.nix                   # Root/home configs; automatic snapshots and cleanup disabled
-│   ├── clash-verge.nix               # Clash Verge service and TUN settings
+│   ├── mihomo.nix                    # Mihomo service, TUN, and MetaCubeXD
 │   ├── secrets.nix                   # sops-nix Age key source
 │   └── fonts.conf                    # Fontconfig font priorities
 ├── home/
@@ -355,7 +355,7 @@ nvd diff /run/current-system result
 
 Package sources follow **nixpkgs → upstream project flake → necessary local fixes**. ChatGPT, Codex, Claude Code, DeepSeek Harness, Noctalia, Rime Ice, and the OBS Bilibili plugin share the system nixpkgs lock. AudioMonitor, bili-danmaku-tui, Turing Screen, and the QQ Wayland fix use upstream flakes whose nixpkgs inputs follow the system. Updates use `nix flake update`; separate installers, duplicate package definitions, and application-specific update scripts have been removed. The session PATH checks the Nix user profile before `~/.local/bin`, so older standalone installs do not take precedence.
 
-Codex, ChatGPT's Tectonic helper, and Clash Verge Rev already declare the system libraries they need in the pinned nixpkgs, and the official cache serves their builds, so they are no longer overridden and are substituted as binaries. CC Switch 3.16.5 still omits the system SQLite that rusqlite links against, so its build fails with `cannot find -lsqlite3` and nothing is cached; `modules/core.nix` keeps that single dependency fix, which can be dropped once nixpkgs adds it. AudioMonitor needs a small installation fix because its upstream flake calls a removed icon generator. The screenshot drag threshold, Noctalia hooks for read-only configurations, and Mango session and portal integration still support existing behavior and remain necessary. Spotify and the ChatGPT desktop app are Electron applications; because `NIXOS_OZONE_WL` only reaches login shells here, both launchers pass the Wayland ozone flags explicitly so they do not fall back to XWayland.
+Codex and ChatGPT's Tectonic helper already declare the system libraries they need in the pinned nixpkgs, and the official cache serves their builds, so they are no longer overridden and are substituted as binaries. CC Switch 3.16.5 still omits the system SQLite that rusqlite links against, so its build fails with `cannot find -lsqlite3` and nothing is cached; `modules/core.nix` keeps that single dependency fix, which can be dropped once nixpkgs adds it. AudioMonitor needs a small installation fix because its upstream flake calls a removed icon generator. The screenshot drag threshold, Noctalia hooks for read-only configurations, and Mango session and portal integration still support existing behavior and remain necessary. Spotify and the ChatGPT desktop app are Electron applications; because `NIXOS_OZONE_WL` only reaches login shells here, both launchers pass the Wayland ozone flags explicitly so they do not fall back to XWayland.
 
 The system removes Nix store generations older than seven days and optimizes the store weekly. Snapper's <code>root</code> (<code>/</code>) and <code>home</code> (<code>/home</code>) configurations are defined in <code>modules/snapper.nix</code>, with automatic snapshot creation and all automatic cleanup algorithms disabled and no snapshot retention limits configured. Timeline and cleanup timers do not start at boot; boot snapshots and automatic backup tasks are also not enabled. Users create and delete snapshots manually through Btrfs Assistant or Snapper. Replace the host and user attribute names above after changing either value.
 
@@ -391,7 +391,9 @@ Snapper snapshots are useful for local rollback, but they are not an off-machine
 | Defaults | Kitty for terminals, Dolphin for directories, Firefox for the web, VS Code for text, Okular for PDF, Gwenview for images, mpv for media, Ark for archives |
 | Audio | PipeWire with ALSA, 32-bit ALSA, and PulseAudio compatibility |
 | Wayland tools | GTK portal, wlr screencasting portal for Mango, wl-clipboard, Satty, grim/slurp, nwg-displays, wlr-randr |
-| Network proxy | Clash Verge uses service mode and TUN mode but does not autostart |
+| Network proxy | Mihomo supports TUN and serves MetaCubeXD locally. Start the service manually. |
+
+Run `sudo systemctl start mihomo`, then open [MetaCubeXD](http://127.0.0.1:9090/ui/). The HTTP/SOCKS proxy defaults to `127.0.0.1:7890`. On first activation, the system creates a root-only `/etc/mihomo/config.yaml` with direct routing if the file is missing. Use `sudoedit /etc/mihomo/config.yaml` to edit subscriptions, rules, or `tun.enable`, then run `sudo systemctl restart mihomo`. If the configuration sets a `secret`, enter it in the dashboard.
 
 Desktop applications include Firefox, Spotify, QQ, LocalSend, OBS Studio, Mission Center, Pavucontrol, AudioMonitor, ChatGPT, Okular, Gwenview, Ark, VS Code, IntelliJ IDEA, DataGrip, and GoLand.
 
