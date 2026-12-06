@@ -77,7 +77,7 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── limine.nix                    # Limine 双启动与 Secure Boot
 │   ├── patches/                     # Limine 安装器补丁
 │   ├── snapper.nix                   # root/home 快照配置，关闭自动创建和清理
-│   ├── clash-verge.nix               # Clash Verge service/TUN 配置
+│   ├── mihomo.nix                    # Mihomo 服务、TUN 与 MetaCubeXD
 │   ├── secrets.nix                   # sops-nix Age 密钥来源
 │   └── fonts.conf                    # Fontconfig 字体优先级
 ├── home/
@@ -360,7 +360,7 @@ nvd diff /run/current-system result
 
 软件来源顺序为 **nixpkgs → 项目上游 flake → 必要的本地修补**。ChatGPT、Codex、Claude Code、DeepSeek Harness、Noctalia、雾凇拼音及 OBS Bilibili 插件均使用同一份锁定的 nixpkgs。AudioMonitor、bili-danmaku-tui、Turing Screen 和 QQ Wayland 修复使用项目 flake，并让其 nixpkgs 输入跟随系统。更新统一通过 `nix flake update`，不再保留独立安装器、重复包定义和应用专用更新脚本。会话 PATH 优先选择 Nix 用户配置中的命令，之后才查找 `~/.local/bin`，避免旧的独立安装版本抢占。
 
-Codex、ChatGPT 的 Tectonic 辅助程序以及 Clash Verge Rev 在锁定的 nixpkgs 中已自带所需的系统库，官方缓存也提供构建产物，因此不再覆盖，直接二进制替换。CC Switch 3.16.5 仍缺少 rusqlite 需要的系统 SQLite，构建会以 `cannot find -lsqlite3` 失败且没有缓存产物，所以 `modules/core.nix` 只保留这一处依赖补丁；nixpkgs 补齐后即可删除。AudioMonitor 上游 flake 仍调用已删除的图标生成脚本，因此保留一处安装修正。截图拖动阈值、只读配置下的 Noctalia 模板钩子、Mango 会话及门户处理仍有实际用途；它们属于当前功能所需的配置，不能仅因使用了覆盖或脚本就删除。Spotify 与 ChatGPT 桌面版基于 Electron，而 <code>NIXOS_OZONE_WL</code> 在此环境只覆盖登录 shell，因此二者的启动包装显式传入 Wayland ozone 参数，避免回退到 XWayland。
+Codex 和 ChatGPT 的 Tectonic 辅助程序 在锁定的 nixpkgs 中已自带所需的系统库，官方缓存也提供构建产物，因此不再覆盖，直接二进制替换。CC Switch 3.16.5 仍缺少 rusqlite 需要的系统 SQLite，构建会以 `cannot find -lsqlite3` 失败且没有缓存产物，所以 `modules/core.nix` 只保留这一处依赖补丁；nixpkgs 补齐后即可删除。AudioMonitor 上游 flake 仍调用已删除的图标生成脚本，因此保留一处安装修正。截图拖动阈值、只读配置下的 Noctalia 模板钩子、Mango 会话及门户处理仍有实际用途；它们属于当前功能所需的配置，不能仅因使用了覆盖或脚本就删除。Spotify 与 ChatGPT 桌面版基于 Electron，而 <code>NIXOS_OZONE_WL</code> 在此环境只覆盖登录 shell，因此二者的启动包装显式传入 Wayland ozone 参数，避免回退到 XWayland。
 
 系统每周清理超过 7 天的旧 Nix store 代次并执行 store 优化。Snapper 的 <code>root</code>（<code>/</code>）和 <code>home</code>（<code>/home</code>）配置在 <code>modules/snapper.nix</code> 中定义，关闭自动创建和所有自动清理算法，不设置快照保留数量策略。时间线和清理定时器不随系统启动，开机快照和自动备份任务也不启用；快照创建和删除由用户通过 Btrfs Assistant 或 Snapper 手动操作。若修改了用户名或主机名，请同步替换上述属性路径。
 
@@ -396,7 +396,9 @@ Snapper 快照便于本机回滚，但不能替代异机备份。至少应单独
 | 默认程序 | Kitty 终端、Dolphin 目录、Firefox 网页、VS Code 文本、Okular PDF、Gwenview 图片、mpv 音视频、Ark 压缩包 |
 | 音频 | PipeWire 的 ALSA、32 位 ALSA 与 PulseAudio 兼容层 |
 | Wayland | GTK portal、Mango 的 wlr 共享屏幕门户、wl-clipboard、Satty、grim/slurp、nwg-displays、wlr-randr |
-| 网络代理 | Clash Verge 使用 service mode 与 TUN mode，默认不自动启动 |
+| 网络代理 | Mihomo 支持 TUN，提供本机 MetaCubeXD 面板，服务默认手动启动 |
+
+运行 `sudo systemctl start mihomo`，然后打开 [MetaCubeXD](http://127.0.0.1:9090/ui/)。默认的 HTTP/SOCKS 代理地址是 `127.0.0.1:7890`。首次应用系统配置时，如果 `/etc/mihomo/config.yaml` 不存在，系统会创建仅 root 可读、默认直连的配置。可用 `sudoedit /etc/mihomo/config.yaml` 编辑订阅、规则与 `tun.enable`，保存后运行 `sudo systemctl restart mihomo`。如果配置了 `secret`，请在面板里填入该值。
 
 常用桌面应用包括 Firefox、Spotify、QQ、LocalSend、OBS Studio、Mission Center、Pavucontrol、AudioMonitor、ChatGPT、Okular、Gwenview、Ark、VS Code、IntelliJ IDEA、DataGrip 和 GoLand。
 
