@@ -396,7 +396,7 @@ Snapper 快照便于本机回滚，但不能替代异机备份。至少应单独
 
 运行 `sudo systemctl start mihomo`，然后打开 [MetaCubeXD](http://127.0.0.1:9090/ui/)。默认的 HTTP/SOCKS 代理地址是 `127.0.0.1:7890`。首次应用系统配置时，如果 `/etc/mihomo/config.yaml` 不存在，系统会创建仅 root 可读、默认直连的配置。可用 `sudoedit /etc/mihomo/config.yaml` 编辑订阅、规则与 `tun.enable`，保存后运行 `sudo systemctl restart mihomo`。如果配置了 `secret`，请在面板里填入该值。
 
-Sub-Store 随系统启动，网页和 API 均监听 `127.0.0.1:3001`，订阅数据保存在 `/var/lib/sub-store`。首次使用请打开[本机 Sub-Store](http://127.0.0.1:3001/?api=http%3A%2F%2F127.0.0.1%3A3001)，链接会为前端配置本机 API。
+Sub-Store 随系统启动，网页和 API 均监听 `127.0.0.1:3001`，订阅数据保存在 `/var/lib/sub-store`。打开[本机 Sub-Store](http://127.0.0.1:3001/)，前端会自动连接本机 API。
 
 常用桌面应用包括 Firefox、Spotify、QQ、LocalSend、OBS Studio、Mission Center、Pavucontrol、AudioMonitor、ChatGPT、Okular、Gwenview、Ark、VS Code、IntelliJ IDEA、DataGrip 和 GoLand。
 

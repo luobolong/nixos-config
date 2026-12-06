@@ -396,7 +396,7 @@ Snapper snapshots are useful for local rollback, but they are not an off-machine
 
 Run `sudo systemctl start mihomo`, then open [MetaCubeXD](http://127.0.0.1:9090/ui/). The HTTP/SOCKS proxy defaults to `127.0.0.1:7890`. On first activation, the system creates a root-only `/etc/mihomo/config.yaml` with direct routing if the file is missing. Use `sudoedit /etc/mihomo/config.yaml` to edit subscriptions, rules, or `tun.enable`, then run `sudo systemctl restart mihomo`. If the configuration sets a `secret`, enter it in the dashboard.
 
-Sub-Store starts at boot and serves the web app and API on `127.0.0.1:3001`. It stores subscriptions in `/var/lib/sub-store`. On first use, open [the local Sub-Store web app](http://127.0.0.1:3001/?api=http%3A%2F%2F127.0.0.1%3A3001) to configure the frontend to use the local API.
+Sub-Store starts at boot and serves the web app and API on `127.0.0.1:3001`. It stores subscriptions in `/var/lib/sub-store`. Open [the local Sub-Store web app](http://127.0.0.1:3001/) to connect to the local API automatically.
 
 Desktop applications include Firefox, Spotify, QQ, LocalSend, OBS Studio, Mission Center, Pavucontrol, AudioMonitor, ChatGPT, Okular, Gwenview, Ark, VS Code, IntelliJ IDEA, DataGrip, and GoLand.
 
