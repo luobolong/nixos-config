@@ -106,9 +106,9 @@ in
     packages = with pkgs; [
       # Desktop applications
       vscode
-      jetbrains.idea
-      jetbrains.datagrip
-      jetbrains.goland
+      intellij-idea
+      datagrip
+      goland
       spotify
       discord
       telegram-desktop
