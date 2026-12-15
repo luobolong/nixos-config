@@ -18,7 +18,7 @@ in
     group = "wheel";
   };
 
-  # Backport the service changes from nixpkgs PR #567454 alongside 2.5.10.
+  # Backport the service changes from nixpkgs PR #567454.
   # The client and service share this lock even when the service is stopped.
   systemd.tmpfiles.rules = [
     "d /run/clash-verge-service 0755 root root -"

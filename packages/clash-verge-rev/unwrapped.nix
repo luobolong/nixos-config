@@ -8,7 +8,7 @@
   pnpm-hash,
   vendor-hash,
 
-  rustPlatform,
+  rustPackages_1_100,
   cargo-tauri,
   autoPatchelfHook,
   jq,
@@ -28,7 +28,7 @@
   openssl,
   webkitgtk_4_1,
 }:
-rustPlatform.buildRustPackage {
+rustPackages_1_100.rustPlatform.buildRustPackage {
   inherit
     version
     src
@@ -55,9 +55,16 @@ rustPlatform.buildRustPackage {
   };
 
   postPatch = ''
-    # We disable the option to try to use the bleeding-edge version of mihomo
-    # If you need a newer version, you can override the mihomo input of the wrapped package
-    sed -i -e '/Mihomo Alpha/d' ./src/components/setting/mods/clash-core-viewer.tsx
+    # Cargo tries to fetch this unused macOS WebDriver patch even in offline builds.
+    sed -i '/^tauri-plugin-wdio-webdriver = { git = /d' Cargo.toml
+
+    # Only the stable core is packaged. Remove the entire Alpha entry from the selector.
+    substituteInPlace src/components/setting/mods/clash-core-viewer.tsx \
+      --replace-fail "  {
+        name: 'Mihomo Alpha',
+        core: 'verge-mihomo-alpha',
+        chipKey: 'settings.modals.clashCore.variants.alpha',
+      }," ""
 
     patch -d $cargoDepsCopy/*/clash_verge_service_ipc-* -p1 < ${./patch-execution-lock.patch}
 
