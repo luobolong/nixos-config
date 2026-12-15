@@ -77,6 +77,7 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── limine.nix                    # Limine 双启动与 Secure Boot
 │   ├── patches/                     # Limine 安装器补丁
 │   ├── snapper.nix                   # root/home 快照配置，关闭自动创建和清理
+│   ├── clash-verge.nix               # Clash Verge Rev 客户端与后台服务
 │   ├── mihomo.nix                    # Mihomo 服务、TUN 与 MetaCubeXD
 │   ├── secrets.nix                   # sops-nix Age 密钥来源
 │   └── fonts.conf                    # Fontconfig 字体优先级
@@ -396,7 +397,9 @@ Snapper 快照便于本机回滚，但不能替代异机备份。至少应单独
 | 默认程序 | Kitty 终端、Dolphin 目录、Firefox 网页、VS Code 文本、Okular PDF、Gwenview 图片、mpv 音视频、Ark 压缩包 |
 | 音频 | PipeWire 的 ALSA、32 位 ALSA 与 PulseAudio 兼容层 |
 | Wayland | GTK portal、Mango 的 wlr 共享屏幕门户、wl-clipboard、Satty、grim/slurp、nwg-displays、wlr-randr |
-| 网络代理 | Mihomo 支持 TUN，提供本机 MetaCubeXD 面板，服务默认手动启动 |
+| 网络代理 | 从应用菜单打开 Clash Verge Rev，或运行 `clash-verge`。客户端默认不随登录启动。 |
+
+Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅用于单独运行 Mihomo 和 MetaCubeXD。
 
 运行 `sudo systemctl start mihomo`，然后打开 [MetaCubeXD](http://127.0.0.1:9090/ui/)。默认的 HTTP/SOCKS 代理地址是 `127.0.0.1:7890`。首次应用系统配置时，如果 `/etc/mihomo/config.yaml` 不存在，系统会创建仅 root 可读、默认直连的配置。可用 `sudoedit /etc/mihomo/config.yaml` 编辑订阅、规则与 `tun.enable`，保存后运行 `sudo systemctl restart mihomo`。如果配置了 `secret`，请在面板里填入该值。
 
