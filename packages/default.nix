@@ -20,6 +20,6 @@
     pkgs.bili-danmaku-tui
       or inputs.bili-danmaku-tui.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-  # Backport https://github.com/NixOS/nixpkgs/pull/567454 until nixpkgs ships 2.5.10.
+  # Based on https://github.com/NixOS/nixpkgs/pull/567454, updated for 2.6.0.
   clash-verge-rev = pkgs.callPackage ./clash-verge-rev/package.nix { };
 }

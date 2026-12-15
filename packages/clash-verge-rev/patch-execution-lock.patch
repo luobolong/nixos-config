@@ -13,7 +13,7 @@ diff --git a/src/execution.rs b/src/execution.rs
      #[cfg(windows)]
      let root = {
 @@ -164,7 +166,9 @@ fn coordination_path() -> Result<PathBuf> {
-     // Both channels may keep idle helpers, but core execution is shared.
+     // Core execution is exclusive system-wide between the Service and any Sidecar.
      #[cfg(feature = "test")]
      let name = "clash-verge-service.core-execution-test.lock";
 -    #[cfg(not(feature = "test"))]

@@ -14,24 +14,24 @@
 let
   pname = "clash-verge-rev";
   # Please keep service version in sync
-  version = "2.5.10";
+  version = "2.6.0";
 
   src = fetchFromGitHub {
     owner = "clash-verge-rev";
     repo = "clash-verge-rev";
     tag = "v${version}";
-    hash = "sha256-H9thwAL/o2njnXai+KwbuuDV9ngInTphwgConpA5we8=";
+    hash = "sha256-1mSNH4RTxqrl8wBma1CXFsmXMcz2YpdKKdIFmktUfaM=";
   };
 
   cargoPatches = [
     # TODO: remove once upstream updates webpki
     #  rustls-webpki 0.103.15 -> 0.103.16
-    #  webpki-root 1.0.9 -> 1.0.10
+    #  webpki-root-certs 1.0.9 -> 1.0.10
     ./update-webpki.patch
   ];
 
-  pnpm-hash = "sha256-rvTs8Qsohg+SGrG7DLjDHxQ0+OSuTjaPNWXAiMIpPc4=";
-  vendor-hash = "sha256-gv8sp5lkZyRBc/NdiGDfQsyTk8zz4+j1f/YN3Vspsxs=";
+  pnpm-hash = "sha256-PJIkMOJ2M0XGiFfxM67+QYpIoLcv6hoYvvbblT8x0jw=";
+  vendor-hash = "sha256-6keT6fFuZtJ8qasbVQqeDnoDid7VrQXDW/i5iG2FKvE=";
 
   service = callPackage ./service.nix {
     inherit

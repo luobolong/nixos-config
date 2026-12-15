@@ -10,13 +10,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "clash-verge-service-ipc";
-  version = "2.7.7";
+  version = "2.8.2";
 
   src = fetchFromGitHub {
     owner = "clash-verge-rev";
     repo = "clash-verge-service-ipc";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-2mkvc3VCozp/rpIYmb6QnAfsvJ7M97gEbT12bXFUVk4=";
+    hash = "sha256-lWMwjRV0MbkcHgmoSVtBfzDldVJ50ClvSUfu9G8HeRg=";
   };
 
   patches = [
@@ -30,7 +30,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     ./patch-systemd-runtime-dir.patch
   ];
 
-  cargoHash = "sha256-RhltLzbWX4K1nAGn9W808yoUF2qwCQPqZg2k5v9Ceag=";
+  cargoHash = "sha256-37TvoT/Dko5D6ol+5bB4dtTkpzn43zZR9P9BcGAdI3A=";
 
   buildFeatures = [
     "standalone"
@@ -39,14 +39,18 @@ rustPlatform.buildRustPackage (finalAttrs: {
   nativeCheckInputs = [
     procps
   ];
-  # build test helper binaries for tests
   preCheck = ''
+    substituteInPlace tests/test_reliability.rs --replace-fail "/bin/sleep" "$(command -v sleep)"
     cargo build --features=standalone,test
   '';
   checkFeatures = [
     "standalone"
     "test"
     "client"
+  ];
+  # The Nix sandbox returns EOPNOTSUPP when this test reads POSIX ACLs on /tmp.
+  checkFlags = [
+    "--skip=core::runtime_generation::source::tests::another_users_public_bundle_asset_is_allowed_but_a_private_hardlink_is_not"
   ];
   inherit meta;
 })

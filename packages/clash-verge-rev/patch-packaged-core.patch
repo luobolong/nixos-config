@@ -2,26 +2,29 @@ diff --git a/src/core/installation.rs b/src/core/installation.rs
 index 9362e89..072a949 100644
 --- a/src/core/installation.rs
 +++ b/src/core/installation.rs
-@@ -61,3 +60,0 @@ fn inspect_core(directory: &Path, required: &CoreRequirement) -> CoreAvailabilit
+@@ -1 +1 @@
+-use crate::core::runtime_generation::approved_core_copy;
++use crate::core::runtime_generation::packaged_core;
+@@ -63,3 +62,0 @@ fn inspect_core(directory: &Path, required: &CoreRequirement) -> CoreAvailabilit
 -    if matches!(std::fs::symlink_metadata(&requested), Err(error) if error.kind() == std::io::ErrorKind::NotFound) {
 -        return CoreAvailability::Missing;
 -    }
-@@ -65 +62 @@ fn inspect_core(directory: &Path, required: &CoreRequirement) -> CoreAvailabilit
+@@ -67 +64 @@ fn inspect_core(directory: &Path, required: &CoreRequirement) -> CoreAvailabilit
 -        let approved = approved_core_copy(directory, &requested)?;
-+        let approved = crate::core::runtime_generation::packaged_core(&requested)?;
++        let approved = packaged_core(&requested)?;
 diff --git a/src/core/runtime_generation/assets.rs b/src/core/runtime_generation/assets.rs
 index 4b879b4..8d7d1e3 100644
 --- a/src/core/runtime_generation/assets.rs
 +++ b/src/core/runtime_generation/assets.rs
-@@ -405,3 +404,0 @@ pub(crate) fn validate_core_path(core_path: &str) -> Result<ResolvedCore, Servic
+@@ -428,3 +427,0 @@ pub(crate) fn validate_core_path(core_path: &str) -> Result<ResolvedCore, Servic
 -    let source = std::fs::canonicalize(client_path)
 -        .map_err(|error| invalid_asset(format!("failed to canonicalize core: {error}")))?;
 -    let requested = canonical_regular_file(&source, "core")?;
-@@ -409,0 +407,3 @@ pub(crate) fn validate_core_path(core_path: &str) -> Result<ResolvedCore, Servic
+@@ -432,0 +430,3 @@ pub(crate) fn validate_core_path(core_path: &str) -> Result<ResolvedCore, Servic
 +        let source = std::fs::canonicalize(client_path)
 +            .map_err(|error| invalid_asset(format!("failed to canonicalize core: {error}")))?;
 +        let requested = canonical_regular_file(&source, "core")?;
-@@ -415,7 +415 @@ pub(crate) fn validate_core_path(core_path: &str) -> Result<ResolvedCore, Servic
+@@ -438,7 +438 @@ pub(crate) fn validate_core_path(core_path: &str) -> Result<ResolvedCore, Servic
 -    let executable = approved_core_copy(
 -        &crate::core::paths::service_paths()
 -            .map_err(|error| untrusted(error.to_string()))?
@@ -30,7 +33,7 @@ index 4b879b4..8d7d1e3 100644
 -        client_path,
 -    )?;
 +    let executable = packaged_core(client_path)?;
-@@ -424 +418,20 @@ pub(crate) fn validate_core_path(core_path: &str) -> Result<ResolvedCore, Servic
+@@ -447 +441,20 @@ pub(crate) fn validate_core_path(core_path: &str) -> Result<ResolvedCore, Servic
 -    Ok(ResolvedCore { requested, executable })
 +    Ok(ResolvedCore {
 +        requested: executable.clone(),
@@ -56,9 +59,9 @@ diff --git a/src/core/runtime_generation/mod.rs b/src/core/runtime_generation/mo
 index 1b35df7..445f298 100644
 --- a/src/core/runtime_generation/mod.rs
 +++ b/src/core/runtime_generation/mod.rs
-@@ -9 +9 @@ mod staging;
--pub(crate) use assets::{PreparedRuntime, approved_core_copy, prepare_runtime, validate_core_path};
-+pub(crate) use assets::{PreparedRuntime, approved_core_copy, packaged_core, prepare_runtime, validate_core_path};
+@@ -11 +11 @@ pub(crate) use assets::{
+-    PreparedRuntime, approved_core_copy, prepare_owner_ipc_directory, prepare_runtime, validate_core_path,
++    PreparedRuntime, packaged_core, prepare_owner_ipc_directory, prepare_runtime, validate_core_path,
 diff --git a/src/core/trusted_core_location.rs b/src/core/trusted_core_location.rs
 index 1b2b52f..c3a0c42 100644
 --- a/src/core/trusted_core_location.rs
