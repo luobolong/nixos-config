@@ -78,7 +78,6 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── patches/                     # Limine installer patch
 │   ├── snapper.nix                   # Root/home configs; automatic snapshots and cleanup disabled
 │   ├── mihomo.nix                    # Mihomo service, TUN, and MetaCubeXD
-│   ├── sub-store.nix                 # Sub-Store frontend and subscription service
 │   ├── secrets.nix                   # sops-nix Age key source
 │   └── fonts.conf                    # Fontconfig font priorities
 ├── home/
@@ -400,8 +399,6 @@ Snapper snapshots are useful for local rollback, but they are not an off-machine
 | Network proxy | Mihomo supports TUN and serves MetaCubeXD locally. Start the service manually. |
 
 Run `sudo systemctl start mihomo`, then open [MetaCubeXD](http://127.0.0.1:9090/ui/). The HTTP/SOCKS proxy defaults to `127.0.0.1:7890`. On first activation, the system creates a root-only `/etc/mihomo/config.yaml` with direct routing if the file is missing. Use `sudoedit /etc/mihomo/config.yaml` to edit subscriptions, rules, or `tun.enable`, then run `sudo systemctl restart mihomo`. If the configuration sets a `secret`, enter it in the dashboard.
-
-Sub-Store starts at boot and serves the web app and API on `127.0.0.1:3001`. It stores subscriptions in `/var/lib/sub-store`. Open [the local Sub-Store web app](http://127.0.0.1:3001/) to connect to the local API automatically.
 
 Desktop applications include Firefox, Spotify, QQ, LocalSend, OBS Studio, Mission Center, Pavucontrol, AudioMonitor, ChatGPT, Okular, Gwenview, Ark, VS Code, IntelliJ IDEA, DataGrip, and GoLand.
 

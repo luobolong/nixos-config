@@ -1,0 +1,2 @@
+# Keep upstream patches byte-identical, including blank context lines.
+*.patch text eol=lf whitespace=-blank-at-eol
