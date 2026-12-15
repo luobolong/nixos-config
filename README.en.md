@@ -77,6 +77,7 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── limine.nix                    # Limine dual boot and Secure Boot
 │   ├── patches/                     # Limine installer patch
 │   ├── snapper.nix                   # Root/home configs; automatic snapshots and cleanup disabled
+│   ├── clash-verge.nix               # Clash Verge Rev client and background service
 │   ├── mihomo.nix                    # Mihomo service, TUN, and MetaCubeXD
 │   ├── secrets.nix                   # sops-nix Age key source
 │   └── fonts.conf                    # Fontconfig font priorities
@@ -391,7 +392,9 @@ Snapper snapshots are useful for local rollback, but they are not an off-machine
 | Defaults | Kitty for terminals, Dolphin for directories, Firefox for the web, VS Code for text, Okular for PDF, Gwenview for images, mpv for media, Ark for archives |
 | Audio | PipeWire with ALSA, 32-bit ALSA, and PulseAudio compatibility |
 | Wayland tools | GTK portal, wlr screencasting portal for Mango, wl-clipboard, Satty, grim/slurp, nwg-displays, wlr-randr |
-| Network proxy | Mihomo supports TUN and serves MetaCubeXD locally. Start the service manually. |
+| Network proxy | Open Clash Verge Rev from the app menu or run `clash-verge`. The client does not launch at login by default. |
+
+Clash Verge Rev manages its own proxy core through a background service. The following commands are only for running Mihomo and MetaCubeXD separately.
 
 Run `sudo systemctl start mihomo`, then open [MetaCubeXD](http://127.0.0.1:9090/ui/). The HTTP/SOCKS proxy defaults to `127.0.0.1:7890`. On first activation, the system creates a root-only `/etc/mihomo/config.yaml` with direct routing if the file is missing. Use `sudoedit /etc/mihomo/config.yaml` to edit subscriptions, rules, or `tun.enable`, then run `sudo systemctl restart mihomo`. If the configuration sets a `secret`, enter it in the dashboard.
 
