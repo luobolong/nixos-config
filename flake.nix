@@ -42,6 +42,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    typedown = {
+      url = "github:DejavuMoe/TypeDown";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =

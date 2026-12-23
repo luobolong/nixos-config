@@ -106,6 +106,8 @@ in
     packages = with pkgs; [
       # Desktop applications
       vscode
+      antigravity-ide
+      extraPackages.typedown
       intellij-idea
       datagrip
       goland

@@ -63,11 +63,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796026689,
-        "narHash": "sha256-D95UsazXHYGv3cCKoiKAdkWttY+IewbtrCy1IB/b7rQ=",
+        "lastModified": 1797949780,
+        "narHash": "sha256-XwF3dhY89Ztg4EbR8qpMmMKSh+DkQxdv7xvbB/QtM/w=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "b4b178f363e2e301a6137d734414b1c0182690aa",
+        "rev": "2e99380b326b8007a24c3ab27551a9de8c652e1c",
         "type": "github"
       },
       "original": {
@@ -83,11 +83,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796531898,
-        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
+        "lastModified": 1797947730,
+        "narHash": "sha256-k43TF/UcOVGea9bDjoanhevvhwjc2xe+JACCdN8cMys=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
+        "rev": "2bceff1495c3d01fd16f646361c7916b4c1a577c",
         "type": "github"
       },
       "original": {
@@ -103,11 +103,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793603338,
-        "narHash": "sha256-J9tGGmDBIF8IVtKHCmN/FS7rfgzJxJKHryRk65fXgbs=",
+        "lastModified": 1797926196,
+        "narHash": "sha256-Kv9grR5rL3iJtzXJ3ePLA4Vm1lYcOhIzyy8naJRUZZQ=",
         "owner": "SHORiN-KiWATA",
         "repo": "linuxqq-wayland-fix",
-        "rev": "e45408c477d2307461ff8e900cf78084590fd83d",
+        "rev": "baa5fdbc1b66e869741fe5307e026797c0c91a4e",
         "type": "github"
       },
       "original": {
@@ -118,11 +118,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
@@ -142,7 +142,8 @@
         "linuxqq-wayland-fix": "linuxqq-wayland-fix",
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix",
-        "turing-screen": "turing-screen"
+        "turing-screen": "turing-screen",
+        "typedown": "typedown"
       }
     },
     "sops-nix": {
@@ -152,11 +153,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796303628,
-        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
+        "lastModified": 1796704025,
+        "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
+        "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
         "type": "github"
       },
       "original": {
@@ -172,16 +173,36 @@
         ]
       },
       "locked": {
-        "lastModified": 1794759132,
-        "narHash": "sha256-Mle0ez0ygxpq60U9LeAvp8Sb+ZyY3L5gn/QvrXAYyos=",
+        "lastModified": 1798044804,
+        "narHash": "sha256-XyNgRqCMNAzeF2l6c4cUW6OgGVe1+bcRg+8t3nC6k2o=",
         "owner": "luobolong",
         "repo": "turing-smart-screen-qt",
-        "rev": "411d6d4878d002abdf656006b3108406de3d6838",
+        "rev": "186c39f1d05a1a43f71e9da4c507449cec8d13ed",
         "type": "github"
       },
       "original": {
         "owner": "luobolong",
         "repo": "turing-smart-screen-qt",
+        "type": "github"
+      }
+    },
+    "typedown": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798042797,
+        "narHash": "sha256-/kWfIWGXCVuvUKhkMmRsr44dYaWZ/mxff0TB274yrUY=",
+        "owner": "DejavuMoe",
+        "repo": "TypeDown",
+        "rev": "0b18516ff6dcc0a901679c89aa970c4a70a08952",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DejavuMoe",
+        "repo": "TypeDown",
         "type": "github"
       }
     }
