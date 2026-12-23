@@ -106,6 +106,8 @@ overflow = "scroll"
 mode = "off"
 height = 28
 font = "Inter 10"
+# Keep title bar buttons circular even when Super+Shift+G sets corner_radius = 0.
+button_corner_radius = 100
 
 [animation.scratchpad]
 blur = true

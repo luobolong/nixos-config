@@ -13,11 +13,17 @@ cleanup() {
 trap cleanup EXIT
 
 toggle_umbriel() {
-  local config_dir gaps_file
+  local config_dir gaps_file focused_layout
   config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/umbriel"
   gaps_file="$config_dir/gaps.toml"
   mkdir -p "$config_dir"
   tmp_file="$(mktemp "$config_dir/.gaps.toml.XXXXXX")"
+
+  focused_layout="$(
+    umbriel workspaces --json 2>/dev/null \
+      | jq -r '(map(select(.focused and .layout_override)) | first | .layout) // empty' \
+      || true
+  )"
 
   if [[ -f "$gaps_file" ]] \
     && grep -qE '^[[:space:]]*gap[[:space:]]*=[[:space:]]*0([[:space:]]|$)' "$gaps_file" \
@@ -39,6 +45,13 @@ EOF
   umbriel config unset layout.gap >/dev/null 2>&1 || true
   umbriel config unset appearance.corner_radius >/dev/null 2>&1 || true
   umbriel msg config-reload >/dev/null 2>&1 || true
+  # Changing layout.gap causes Umbriel 1.1.0 to drop runtime workspace-set-layout
+  # overrides on reload; restore the focused workspace's overridden layout.
+  case "$focused_layout" in
+    scrolling | dwindle | master | stacking)
+      umbriel msg workspace-set-layout "$focused_layout" >/dev/null 2>&1 || true
+      ;;
+  esac
 }
 
 toggle_niri() {
