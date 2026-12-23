@@ -21,7 +21,7 @@ This repository is a complete personal machine configuration, not a hardware-neu
 | Nixpkgs | <code>nixos-unstable</code> |
 | NixOS / Home Manager state version | <code>25.11</code> |
 | Time zone | <code>Asia/Taipei</code> |
-| Desktop sessions | Hyprland, niri, and Mango |
+| Desktop sessions | Hyprland, niri, Mango, and Umbriel |
 | Login manager | greetd + Noctalia Greeter |
 | System filesystem | Btrfs with zstd compression and Snapper |
 | Boot chain | Limine with Secure Boot |
@@ -29,7 +29,7 @@ This repository is a complete personal machine configuration, not a hardware-neu
 Highlights:
 
 - A single Flake composes NixOS, Home Manager, Limine, sops-nix, and Noctalia.
-- Hyprland dynamic tiling, niri scrollable tiling, and Mango layouts with tags are available.
+- Hyprland dynamic tiling, niri scrollable tiling, Mango layouts with tags, and Umbriel multi-layout sessions are available.
 - Noctalia provides the bar, launcher, clipboard, notifications, wallpaper, and session UI.
 - Fcitx5 with Rime Ice provides Chinese and English input.
 - PipeWire, NetworkManager, BlueZ/Blueman, UDisks2, and desktop portals are configured.
@@ -87,6 +87,8 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── niri.kdl                      # niri configuration
 │   ├── mango.nix                     # Mango config and writable includes
 │   ├── mango.conf                    # Mango appearance, tags, layouts, and bindings
+│   ├── umbriel.nix                   # Umbriel config, bundled shader pools, and writable includes
+│   ├── umbriel.toml                  # Umbriel appearance, layouts, scratchpads, submaps, and bindings
 │   ├── noctalia-templates.nix         # Desktop and application template defaults
 │   ├── noctalia-app-themes.nix        # GTK, Kitty, Qt/KDE consumers and first-login setup
 │   ├── templates/                    # First-login fallback palette
@@ -326,8 +328,8 @@ On a fresh installation, Limine creates missing sbctl keys during installation. 
 
 After entering the graphical session for the first time:
 
-- Start Hyprland, niri, and Mango once from Noctalia Greeter and verify login, locking, logout, and login again.
-- Run <code>hyprctl monitors</code>, <code>niri msg outputs</code>, or <code>mmsg get all-monitors</code> in the corresponding session. On <code>laptop</code>, confirm that the internal display offers 2880×1800 at 120 Hz.
+- Start Hyprland, niri, Mango, and Umbriel once from Noctalia Greeter and verify login, locking, logout, and login again.
+- Run <code>hyprctl monitors</code>, <code>niri msg outputs</code>, <code>mmsg get all-monitors</code>, or <code>umbriel outputs</code> in the corresponding session. On <code>laptop</code>, confirm that the internal display offers 2880×1800 at 120 Hz.
 - Inspect EDID and AMDGPU messages with <code>journalctl -b -k | grep -Ei 'edid|displayid|amdgpu'</code>.
 - Toggle Fcitx5/Rime with <code>Ctrl + Space</code> and select the Rime Ice schema with <code>F4</code>. If the candidate window fails, run <code>fcitx5 -r</code> and <code>fcitx5-configtool</code>.
 - Check <code>systemctl --user --failed</code> and <code>systemctl --user status noctalia</code>, and make sure Noctalia and other user services did not fail.
@@ -385,7 +387,7 @@ Snapper snapshots are useful for local rollback, but they are not an off-machine
 
 | Area | Configuration |
 |---|---|
-| Sessions | Noctalia Greeter offers Hyprland, niri, and Mango; Mango manages the graphical-session lifecycle natively |
+| Sessions | Noctalia Greeter offers Hyprland, niri, Mango, and Umbriel; Mango and Umbriel manage the graphical-session lifecycle natively |
 | Shell | Zsh vi mode, shared history, fzf, zoxide, eza, bat, lf |
 | Prompt | Starship with OS, directory, Git state, and language versions |
 | Terminal | Kitty, JetBrains Mono Nerd Font, Noctalia palette, 90% opacity |
@@ -396,7 +398,7 @@ Snapper snapshots are useful for local rollback, but they are not an off-machine
 | Editors | AstroNvim with absolute line numbers, VS Code, JetBrains IDEs |
 | Defaults | Kitty for terminals, Dolphin for directories, Firefox for the web, VS Code for text, Okular for PDF, Gwenview for images, mpv for media, Ark for archives |
 | Audio | PipeWire with ALSA, 32-bit ALSA, and PulseAudio compatibility |
-| Wayland tools | GTK portal, wlr screencasting portal for Mango, wl-clipboard, Satty, grim/slurp, nwg-displays, wlr-randr |
+| Wayland tools | GTK portal, wlr portal for Mango, Umbriel desktop portal, wl-clipboard, Satty, grim/slurp, nwg-displays, wlr-randr |
 | Network proxy | Open Clash Verge Rev from the app menu or run `clash-verge`. The client does not launch at login by default. |
 
 Clash Verge Rev manages its own proxy core through a background service. The following commands are only for running Mihomo and MetaCubeXD separately.
@@ -442,6 +444,7 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 | <code>Super + Shift + W</code> | Set floating and toggle pinning |
 | <code>Super + Ctrl + W</code> | Toggle pinning for an already floating window |
 | <code>Super + G</code> | Toggle window grouping |
+| <code>Super + Shift + G</code> | Toggle window gaps and rounding (0 vs default 5/10px gaps, 10px corners) |
 | <code>Super + Ctrl + H</code> / <code>Super + [</code> | Select the previous group member |
 | <code>Super + Ctrl + L</code> / <code>Super + ]</code> | Select the next group member |
 | <code>Super + J</code> | Toggle the Dwindle split direction |
@@ -492,7 +495,7 @@ Window group tabs use Noctalia theme background colors, a title font size of 10,
 | <code>Super + Alt + P</code> | Capture the focused output |
 | <code>Print</code> | Capture all outputs |
 
-Hyprland, niri, and Mango share the <code>screenshot</code> script, which selects the capture backend for the current session. The capture workflow follows [HyDE](https://github.com/HyDE-Project/HyDE/blob/master/Configs/.local/lib/hyde/screenshot.sh): copy the original image to the clipboard, then open Satty for annotation. In Hyprland, clicking a window during area selection also captures that window; pointer movement of up to 5 logical pixels along either axis preserves the window selection, and exceeding that threshold starts a region selection.
+Hyprland, niri, Mango, and Umbriel share the <code>screenshot</code> script, which selects the capture backend for the current session. The capture workflow follows [HyDE](https://github.com/HyDE-Project/HyDE/blob/master/Configs/.local/lib/hyde/screenshot.sh): copy the original image to the clipboard, then open Satty for annotation. In Hyprland, clicking a window during area selection also captures that window; pointer movement of up to 5 logical pixels along either axis preserves the window selection, and exceeding that threshold starts a region selection.
 
 In Satty, <code>Enter</code> / <code>Ctrl + C</code> copies the edited image and exits; <code>Ctrl + S</code> saves it to <code>Screenshots</code> under the XDG pictures directory and exits, followed by a save notification. Copying alone does not write a file. Closing the editor without copying leaves the original image in the clipboard.
 
@@ -547,7 +550,7 @@ The smart directional helper first inspects the focused window. Floating move an
 | <code>Super + ,/.</code> | Consume the window to the right / expel the bottom window |
 | <code>Super + Home/End</code> | Focus the first/last column |
 | <code>Super + Ctrl + Home/End</code> | Move the column to the beginning/end |
-| <code>Super + G</code> / <code>Super + Ctrl + G</code> | Center the current column / all fully visible columns |
+| <code>Super + G</code> / <code>Super + Ctrl + G</code> / <code>Super + Shift + G</code> | Center the current column / all fully visible columns / toggle window gaps and rounding |
 | <code>Super + Ctrl + F</code> | Expand the column into remaining width |
 | <code>Super + /</code> | Open the Noctalia keybind cheatsheet (Chinese/English search) |
 
@@ -557,7 +560,7 @@ Application and capture bindings largely match Hyprland: <code>Super + T/E/C/B</
 
 Uses Mango 0.18.2 from the locked nixpkgs, without another Flake input. Select **Mango** in Noctalia Greeter. Mango imports its Wayland/IPC environment and starts the shipped <code>mango-session.target</code>, bringing up Noctalia, Fcitx5, the authentication agent, and portals; logout stops the graphical session. See the [official Mango documentation](https://mangowm.github.io/docs/) for configuration syntax.
 
-The built-in template switch, <code>hyprland</code>, <code>niri</code>, and <code>mango</code> compositor templates, and <code>gtk3</code>, <code>gtk4</code>, <code>kitty</code>, <code>qt</code>, <code>kcolorscheme</code>, and <code>btop</code> application templates are enabled by default, selecting only installed applications and compositors. <code>noctalia-templates.nix</code> only supplies defaults; settings saved through the Noctalia UI take precedence and are not reset during startup, rebuilds, or settings changes. Mango explicitly sets <code>auto_reload_config=1</code> and reads the writable <code>~/.config/mango/noctalia.conf</code>, so palette updates reload automatically without Noctalia editing the managed main config. See the [official Noctalia Mango template documentation](https://docs.noctalia.dev/noctalia/templates/official/mango/).
+The built-in template switch, <code>hyprland</code>, <code>niri</code>, <code>mango</code>, and <code>umbriel</code> compositor templates, and <code>gtk3</code>, <code>gtk4</code>, <code>kitty</code>, <code>qt</code>, <code>kcolorscheme</code>, and <code>btop</code> application templates are enabled by default, selecting only installed applications and compositors. <code>noctalia-templates.nix</code> only supplies defaults; settings saved through the Noctalia UI take precedence and are not reset during startup, rebuilds, or settings changes. Mango explicitly sets <code>auto_reload_config=1</code> and reads the writable <code>~/.config/mango/noctalia.conf</code>, so palette updates reload automatically without Noctalia editing the managed main config. See the [official Noctalia Mango template documentation](https://docs.noctalia.dev/noctalia/templates/official/mango/).
 
 Every tag starts with a half-width scroller layout. Width presets follow niri's thirds, halves, and two-thirds, plus full width. Each tag keeps its own layout; <code>Super + Space</code> cycles scroller, master-stack, centered master, monocle tabs, grid, and dwindle. Appearance follows the existing 10px rounding, 2px borders, 5/10px gaps, Kitty/Dolphin transparency, and Noctalia palette.
 
@@ -583,6 +586,7 @@ Every tag starts with a half-width scroller layout. Width presets follow niri's 
 | <code>Super + F</code>, <code>Super + ,/.</code> | Full-width column / stack scroller windows left or right |
 | <code>Super + Return</code> | Promote the focused window to master |
 | <code>Super + -/=</code> / with <code>Shift</code> | Adjust master ratio / master count |
+| <code>Super + Shift + G</code> | Toggle window gaps and rounding |
 | <code>Super + O</code>, <code>Super + Shift + O</code> | Overview / jump to a window by letter label |
 | <code>Super + S</code> / with <code>Shift</code> / with <code>Ctrl</code> | Toggle special workspace / move and follow / send silently |
 | <code>Super + `</code> | Launch or toggle a dedicated Kitty scratch terminal |
@@ -595,12 +599,53 @@ Capture uses the same <code>Super + P</code>, <code>Super + Ctrl + P</code>, <co
 
 Outputs default to their preferred mode at 2x scale. Use <code>wlr-randr</code> to inspect or temporarily adjust them. Persist rules in the writable <code>~/.config/mango/monitors.conf</code>, for example <code>monitor_rule=name:^DP-2$,scale:1.5</code>, then reload. This include is read before the fallback rule and takes precedence. nwg-displays remains available for Hyprland/niri.
 
+### Umbriel bindings and features
+
+Uses Umbriel 1.1.0 and <code>xdg-desktop-portal-umbriel</code> from the locked nixpkgs, without another Flake input. Select **Umbriel** in Noctalia Greeter. Umbriel starts its shipped <code>umbriel.service</code> and <code>umbriel-session.target</code> to bring up Noctalia, Fcitx5, the authentication agent, and portals, and watches its TOML configuration for live reloads.
+
+Noctalia's built-in <code>umbriel</code> template is enabled by default. <code>home/umbriel.toml</code> places <code>noctalia.toml</code> last in <code>[include.optional]</code> and omits hardcoded color tables so Noctalia's apply hook leaves the read-only symlink untouched while applying its palette; the custom undo hook clears only the writable <code>~/.config/umbriel/noctalia.toml</code>. Visual styling keeps 10px corners, 2px borders, 4-pass neutral blur, Kitty/Dolphin glass opacity, unblurred transparent Noctalia bars, and automatic server-side title bars in the <code>stacking</code> layout only.
+
+Core shortcuts stay aligned with Hyprland and niri habits while exposing Umbriel-native capabilities (per-workspace layouts, workspace and spread overviews, tab groups, named scratchpads, windowed fullscreen, floating minimize, native screen zoom, and dedicated submaps for screencasting, GLSL shader effects, and stacking arrangement):
+
+| Binding | Action |
+| --- | --- |
+| <code>Super + T/E/C/B</code>, <code>Super + A/V</code> | Kitty/Dolphin/VS Code/Firefox, launcher/clipboard; <code>Super + Shift + T</code> launches a floating terminal; <code>Super + Shift + D</code> opens Umbriel Displays |
+| <code>Super + Q</code> / <code>Alt + F4</code>, <code>Super + Alt + F4</code> | Close window / force-kill client |
+| <code>Super + W</code>, <code>Super + Shift + V</code>, <code>Super + Ctrl + W</code> | Toggle floating / switch focus between floating and tiled / toggle pin |
+| <code>Super + F</code>, <code>Super + M</code>, <code>Super + Shift + F</code> / <code>Super + F11</code> | Maximize column or tile / maximize to usable edges / fullscreen |
+| <code>Super + Alt + F</code> | Windowed fullscreen (Umbriel feature: keep fullscreen video inside its tile) |
+| <code>Super + N</code> / <code>Super + Shift + N</code>, <code>Super + Ctrl + D</code> | Minimize/restore floating windows, toggle show-desktop (Umbriel feature) |
+| <code>Super + Alt + L</code>, <code>Super + Escape</code>, <code>Super + Shift + E</code> | Noctalia lock / toggle shortcut inhibition / quit Umbriel (with confirmation) |
+| <code>Alt + Tab</code>, <code>Super + Tab</code>, <code>Super + Alt + Tab</code> | Noctalia window switcher / previous workspace / previously focused window |
+| <code>Super + arrows</code> or <code>H/J/K/L</code> | Directional focus; add <code>Ctrl</code> to move columns/windows; <code>Super + Shift + arrows</code> resizes primary/secondary extent |
+| <code>Super + Shift + H/J/K/L</code>, <code>Super + Ctrl + Shift + arrows/HJKL</code> | Focus monitors / move column to monitor |
+| <code>Super + 1…0</code> / with <code>Shift</code> | Focus dynamic workspaces 1–10 / move column to workspace |
+| <code>Super + PageUp/PageDown</code> or <code>I/U</code> | Adjacent workspaces; add <code>Ctrl</code> to move columns; add <code>Shift</code> to reorder workspaces; <code>Super + wheel</code> matches |
+| <code>Super + O</code>, <code>Super + Shift + O</code> | Workspace overview / live window Spread Overview across workspaces and outputs |
+| <code>Super + \</code>, <code>Super + Shift + \</code> | Toggle tabbed column / show or hide tab bar |
+| <code>Super + Alt + Left/Right</code> / with <code>Shift</code> | Focus previous/next tab / reorder tabs |
+| <code>Super + [/]</code>, <code>Super + ,/.</code> | Consume or expel left/right; pull neighboring window from left/right |
+| <code>Super + R</code> / with <code>Shift</code> / with <code>Ctrl</code>, <code>Super + -/=</code> / with <code>Shift</code> | Cycle primary/secondary presets; adjust primary/secondary extent by 10% |
+| <code>Super + Home/End</code>, <code>Super + G</code> / <code>Ctrl + G</code> / <code>Shift + G</code>, <code>Super + middle mouse</code> | First/last column (with <code>Ctrl</code> to move), center column / floating window / toggle window gaps and rounding, hold to pan the scrolling strip |
+| <code>Super + Space</code>, <code>Super + Alt + Space</code>, <code>Super + Alt + S/D/M/K</code> | Cycle layout / open Umbriel Companion panel / select scrolling, dwindle, master, or stacking per workspace |
+| <code>Super + Alt + J</code>, <code>Super + Ctrl + =/-</code> | Toggle dwindle split direction / increase or decrease master count |
+| <code>Super + S</code> / with <code>Shift</code> / with <code>Ctrl</code>, <code>Super + `</code> | Toggle general scratchpad / move in or out / cycle one window at a time; grave toggles an auto-launching Kitty scratchpad |
+| <code>Super + Alt + =/-/0</code>, <code>Super + Alt + wheel</code> | Pointer-centered native zoom in / out / reset (matching Hyprland) |
+| <code>Super + Y</code> (<code>screencast</code> submap) | Dynamic screencast target: <code>W</code> window / <code>O</code> output / <code>F</code> follow window / <code>M</code> follow output / <code>S</code> stop following / <code>C</code> clear |
+| <code>Super + X</code> (<code>effects</code> submap) | Live GLSL effects: <code>B</code> border pool / <code>C</code> cursor pool / <code>W</code> scanlines / <code>S</code> vignette (<code>Shift</code> toggles, <code>Ctrl</code> resets) |
+| <code>Super + Z</code> (<code>arrange</code> submap) | Stacking region snap (arrows/<code>HJKL</code> halves, <code>1..4</code> quarters, <code>0/C</code> clear), temporary arrange (<code>S/D/M</code>), workspace-output moves (<code>N/P/X/R</code>), and display settings/arrangement (<code>O/A</code>) |
+| <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>, <code>Super + Shift + P</code> | Shared <code>screenshot</code> script (area or click-window / frozen / output / all) and color picker |
+| <code>Super + /</code>, <code>Super + Shift + /</code>, <code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> bilingual grouped cheatsheet / built-in Umbriel cheatsheet / reload configuration |
+
+Bundled shader presets and pools are generated into <code>~/.config/umbriel/effects.toml</code> by <code>home/umbriel.nix</code> without enabling any global effect at startup, preserving idle GPU efficiency and direct scanout until triggered through <code>Super + X</code>. <code>Super + left/right mouse</code> drag/resize and tiled edge resizing are built into Umbriel; three-finger swipes navigate workspaces or pan the strip, while four-finger up/down opens the workspace overview and spread overview. Display settings are managed graphically by the Noctalia [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays) (<code>prponkshe/umbriel-displays</code>) plugin, persisting changes directly to <code>~/.config/umbriel/outputs.toml</code> (including arrangement, HDR/VRR, and watchdog recovery); <code>wlr-randr</code> also works for temporary adjustments.
+
 ### Runtime-generated configuration
 
-- Noctalia writes <code>~/.config/niri/noctalia.kdl</code> and <code>~/.config/mango/noctalia.conf</code>.
-- nwg-displays writes <code>~/.config/niri/monitor.kdl</code> and Hyprland monitor/workspace Lua modules.
-- Home Manager creates the two writable niri include files on first activation while keeping the main <code>config.kdl</code> declarative.
-- Mango activation creates writable <code>noctalia.conf</code> and <code>monitors.conf</code> includes; Home Manager manages the main <code>config.conf</code>.
+- Noctalia writes <code>~/.config/niri/noctalia.kdl</code>, <code>~/.config/mango/noctalia.conf</code>, and <code>~/.config/umbriel/noctalia.toml</code>.
+- nwg-displays writes <code>~/.config/niri/monitor.kdl</code> and Hyprland monitor/workspace Lua modules; Hyprland persists its <code>Super + Shift + G</code> gap/rounding toggle to <code>~/.config/hypr/gaps.lua</code>.
+- Home Manager creates niri's writable include files (<code>noctalia.kdl</code>, <code>monitor.kdl</code>, <code>gaps.kdl</code>) on first activation while keeping the main <code>config.kdl</code> declarative.
+- Mango activation creates writable <code>noctalia.conf</code>, <code>monitors.conf</code>, and <code>gaps.conf</code> includes; Home Manager manages the main <code>config.conf</code>.
+- Umbriel activation creates writable <code>noctalia.toml</code>, <code>outputs.toml</code>, and <code>gaps.toml</code> includes; Home Manager manages <code>config.toml</code> and <code>effects.toml</code>.
 - Rime Ice is supplied by nixpkgs through the `rimeDataPkgs` option of fcitx5-rime; user dictionaries and compiled data remain in the user directory.
 - At runtime, sops-nix derives an Age key from the host SSH Ed25519 key. <code>.sops.yaml</code> declares GPG and Age recipients for <code>secrets/*.yaml</code>, but no concrete secret file exists yet.
 - <code>/var/lib/sbctl</code> stores this machine's Secure Boot private keys. Keep a safe offline backup, but never commit them to the repository.

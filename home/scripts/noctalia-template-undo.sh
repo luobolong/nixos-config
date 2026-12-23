@@ -6,6 +6,7 @@ case "$1" in
   kitty) theme_file="$config_dir/kitty/themes/noctalia.conf" ;;
   niri) theme_file="$config_dir/niri/noctalia.kdl" ;;
   mango) theme_file="$config_dir/mango/noctalia.conf" ;;
+  umbriel) theme_file="$config_dir/umbriel/noctalia.toml" ;;
   hyprland)
     if [[ -f "$config_dir/hypr/noctalia.lua" ]]; then
       printf 'return { apply_theme = function() end }\n' > "$config_dir/hypr/noctalia.lua"

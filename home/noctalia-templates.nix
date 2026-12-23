@@ -8,6 +8,7 @@
       "hyprland"
       "niri"
       "mango"
+      "umbriel"
       "gtk3"
       "gtk4"
       "kitty"

@@ -68,6 +68,7 @@ let
       niri
       satty
       screenshotSlurp
+      umbriel
       wayfreeze
       wl-clipboard
       xdg-user-dirs
@@ -82,11 +83,23 @@ let
     ];
     text = builtins.readFile ./scripts/niri-smart-direction.sh;
   };
+  toggleGaps = pkgs.writeShellApplication {
+    name = "toggle-gaps";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnugrep
+      mango
+      niri
+      umbriel
+    ];
+    text = builtins.readFile ./scripts/toggle-gaps.sh;
+  };
 in
 {
   imports = [
     ./zsh.nix
     ./mango.nix
+    ./umbriel.nix
     ./noctalia-templates.nix
     ./noctalia-app-themes.nix
   ];
@@ -141,6 +154,7 @@ in
       screenshotSlurp
       screenshot
       niriSmartDirection
+      toggleGaps
       brightnessctl
       playerctl
       mpv
@@ -311,6 +325,7 @@ in
       settings = {
         Hyprland = [ "kitty.desktop" ];
         niri = [ "kitty.desktop" ];
+        umbriel = [ "kitty.desktop" ];
         default = [ "kitty.desktop" ];
       };
     };
@@ -463,12 +478,11 @@ in
   # The noctalia.kdl file also signals to Noctalia that config.kdl already includes it.
   home.activation.ensureNiriRuntimeIncludes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     $DRY_RUN_CMD mkdir -p ${config.xdg.configHome}/niri
-    if [[ ! -f ${config.xdg.configHome}/niri/noctalia.kdl ]]; then
-      $DRY_RUN_CMD touch ${config.xdg.configHome}/niri/noctalia.kdl
-    fi
-    if [[ ! -f ${config.xdg.configHome}/niri/monitor.kdl ]]; then
-      $DRY_RUN_CMD touch ${config.xdg.configHome}/niri/monitor.kdl
-    fi
+    for file in noctalia.kdl monitor.kdl gaps.kdl; do
+      if [[ ! -f ${config.xdg.configHome}/niri/$file ]]; then
+        $DRY_RUN_CMD touch ${config.xdg.configHome}/niri/$file
+      fi
+    done
   '';
 
   xdg.configFile."fcitx5/profile".text = ''
@@ -519,8 +533,9 @@ in
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
-    # Keep the bar transparent while giving capsules a subtle fill; their
-    # outline and hover feedback remain visible.
+    # Keep the bar transparent and unblurred while giving capsules a subtle fill;
+    # their outline and hover feedback remain visible, and attached dropdown panels
+    # still publish their own ext-background-effect blur regions.
     settings.bar = {
       order = [ "default" ];
       default = {
@@ -534,6 +549,7 @@ in
         capsule_radius = 80;
         capsule_thickness = 1.0;
         color = "#FFFFFF";
+        compositor_blur = false;
         enabled = true;
         hover_highlight = true;
         panel_overlap = 3;
@@ -549,6 +565,7 @@ in
           "launcher"
           "settings"
           "workspaces"
+          "umbriel_companion"
           "active_window"
         ];
         center = [ "clock" ];
@@ -569,11 +586,15 @@ in
     };
     settings.plugins.enabled = [
       "noctalia/mpvpaper"
+      "noctalia/umbriel-companion"
       "h465855hgg/lyrics"
       "kenn/keybind-cheatsheet"
+      "prponkshe/umbriel-displays"
+      "soul/umbriel-keybinds"
     ];
     settings.widget.mpvpaper.type = "noctalia/mpvpaper:mpvpaper";
     settings.widget.lyrics.type = "h465855hgg/lyrics:lyrics";
+    settings.widget.umbriel_companion.type = "noctalia/umbriel-companion:bar";
   };
 
   # Dolphin delegates removable and secondary-drive mounts to UDisks2, which
