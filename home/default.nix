@@ -106,7 +106,7 @@ in
     packages = with pkgs; [
       # Desktop applications
       vscode
-      antigravity-ide
+      antigravity-hub
       extraPackages.typedown
       intellij-idea
       datagrip
