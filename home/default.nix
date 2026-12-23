@@ -88,6 +88,7 @@ let
     runtimeInputs = with pkgs; [
       coreutils
       gnugrep
+      jq
       mango
       niri
       umbriel
