@@ -87,12 +87,12 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── niri.kdl                      # niri 配置
 │   ├── mango.nix                     # Mango 配置与可写 include 管理
 │   ├── mango.conf                    # Mango 外观、标签、布局与快捷键
-│   ├── umbriel.nix                   # Umbriel 配置、内置着色器池与可写 include 管理
+│   ├── umbriel.nix                   # Umbriel 配置、着色器池、堆叠聚焦服务与可写 include
 │   ├── umbriel.toml                  # Umbriel 外观、多布局、暂存区、子模式与快捷键
 │   ├── noctalia-templates.nix         # 桌面和应用模板的默认设置
 │   ├── noctalia-app-themes.nix        # GTK、Kitty、Qt/KDE 主题消费端与首次初始化
 │   ├── templates/                    # 首次登录的回退配色
-│   ├── scripts/                      # 截图、niri 与 Zsh/Lua 脚本
+│   ├── scripts/                      # 截图、niri、Umbriel 与 Zsh/Lua 脚本
 │   └── zsh.nix                       # Zsh、Starship、fzf 和终端工具
 └── packages/
     ├── default.nix                   # nixpkgs 尚未收录的上游 flake 软件
@@ -603,7 +603,7 @@ Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、
 
 使用锁定的 nixpkgs 中的 Umbriel 1.1.0（以及配套的 <code>xdg-desktop-portal-umbriel</code>），无需额外 Flake 输入。在 Noctalia Greeter 选择 **Umbriel** 登录。Umbriel 通过自带的 <code>umbriel.service</code> 与 <code>umbriel-session.target</code> 管理 <code>graphical-session.target</code>，自动拉起 Noctalia、Fcitx5、认证代理和桌面门户，并支持 TOML 配置热重载。
 
-Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.toml</code> 将 <code>noctalia.toml</code> 置于 <code>[include.optional]</code> 末尾且不在主配置中硬编码颜色表，Noctalia 的应用钩子可直接识别并保持受管理主配置只读；撤销钩子仅清空可写的 <code>~/.config/umbriel/noctalia.toml</code>。外观沿用 10px 圆角、2px 边框、4 次模糊、Kitty/Dolphin 透明玻璃效果、Noctalia 透明栏去模糊规则，并仅在 <code>stacking</code> 布局中自动显示服务端标题栏。
+Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.toml</code> 将 <code>noctalia.toml</code> 置于 <code>[include.optional]</code> 末尾且不在主配置中硬编码颜色表，Noctalia 的应用钩子可直接识别并保持受管理主配置只读；撤销钩子仅清空可写的 <code>~/.config/umbriel/noctalia.toml</code>。外观沿用 10px 圆角、2px 边框、4 次模糊、Kitty/Dolphin 透明玻璃效果、Noctalia 透明栏去模糊规则，并仅在 <code>stacking</code> 布局中自动显示服务端标题栏；配套的 <code>umbriel-stacking-focus.service</code> 会在聚焦工作区处于 <code>stacking</code> 布局时自动将 <code>input.focus.follows_mouse</code> 切为 <code>"off"</code>（点击激活并置顶），切回平铺布局时恢复 <code>"sloppy"</code>。
 
 常规操作保持与 Hyprland / niri 统一的按键习惯，并补充 Umbriel 原生特性（四布局切换、双总览、标签组、命名暂存区、窗口内全屏、浮动最小化、原生缩放、动态投屏 / 着色器特效 / 堆叠贴靠子模式）：
 

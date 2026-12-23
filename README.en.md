@@ -87,12 +87,12 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── niri.kdl                      # niri configuration
 │   ├── mango.nix                     # Mango config and writable includes
 │   ├── mango.conf                    # Mango appearance, tags, layouts, and bindings
-│   ├── umbriel.nix                   # Umbriel config, bundled shader pools, and writable includes
+│   ├── umbriel.nix                   # Umbriel config, shader pools, stacking focus service, and includes
 │   ├── umbriel.toml                  # Umbriel appearance, layouts, scratchpads, submaps, and bindings
 │   ├── noctalia-templates.nix         # Desktop and application template defaults
 │   ├── noctalia-app-themes.nix        # GTK, Kitty, Qt/KDE consumers and first-login setup
 │   ├── templates/                    # First-login fallback palette
-│   ├── scripts/                      # Capture, niri and Zsh/Lua scripts
+│   ├── scripts/                      # Capture, niri, Umbriel, and Zsh/Lua scripts
 │   └── zsh.nix                       # Zsh, Starship, fzf, terminal tools
 └── packages/
     ├── default.nix                   # Upstream flakes for packages absent from nixpkgs
@@ -603,7 +603,7 @@ Outputs default to their preferred mode at 2x scale. Use <code>wlr-randr</code> 
 
 Uses Umbriel 1.1.0 and <code>xdg-desktop-portal-umbriel</code> from the locked nixpkgs, without another Flake input. Select **Umbriel** in Noctalia Greeter. Umbriel starts its shipped <code>umbriel.service</code> and <code>umbriel-session.target</code> to bring up Noctalia, Fcitx5, the authentication agent, and portals, and watches its TOML configuration for live reloads.
 
-Noctalia's built-in <code>umbriel</code> template is enabled by default. <code>home/umbriel.toml</code> places <code>noctalia.toml</code> last in <code>[include.optional]</code> and omits hardcoded color tables so Noctalia's apply hook leaves the read-only symlink untouched while applying its palette; the custom undo hook clears only the writable <code>~/.config/umbriel/noctalia.toml</code>. Visual styling keeps 10px corners, 2px borders, 4-pass neutral blur, Kitty/Dolphin glass opacity, unblurred transparent Noctalia bars, and automatic server-side title bars in the <code>stacking</code> layout only.
+Noctalia's built-in <code>umbriel</code> template is enabled by default. <code>home/umbriel.toml</code> places <code>noctalia.toml</code> last in <code>[include.optional]</code> and omits hardcoded color tables so Noctalia's apply hook leaves the read-only symlink untouched while applying its palette; the custom undo hook clears only the writable <code>~/.config/umbriel/noctalia.toml</code>. Visual styling keeps 10px corners, 2px borders, 4-pass neutral blur, Kitty/Dolphin glass opacity, unblurred transparent Noctalia bars, and automatic server-side title bars in the <code>stacking</code> layout only. A companion <code>umbriel-stacking-focus.service</code> switches <code>input.focus.follows_mouse</code> to <code>"off"</code> (click-to-focus and raise) whenever the focused workspace is in <code>stacking</code> mode and restores <code>"sloppy"</code> on tiling layouts.
 
 Core shortcuts stay aligned with Hyprland and niri habits while exposing Umbriel-native capabilities (per-workspace layouts, workspace and spread overviews, tab groups, named scratchpads, windowed fullscreen, floating minimize, native screen zoom, and dedicated submaps for screencasting, GLSL shader effects, and stacking arrangement):
 

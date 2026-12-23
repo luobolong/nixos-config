@@ -46,6 +46,8 @@
     recommendedServices.enable = true;
   };
 
+  programs.dconf.enable = true;
+
   services.displayManager.noctalia-greeter.enable = true;
 
   xdg.portal = {
