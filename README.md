@@ -439,6 +439,7 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 | <code>Super + Shift + W</code> | 设为浮动并切换置顶 |
 | <code>Super + Ctrl + W</code> | 切换已浮动窗口的置顶（pin） |
 | <code>Super + G</code> | 切换窗口组 |
+| <code>Super + Shift + G</code> | 切换窗口间隙与圆角（0 与默认 5/10px、10px 圆角） |
 | <code>Super + Ctrl + H</code> / <code>Super + [</code> | 切换组内上一个窗口 |
 | <code>Super + Ctrl + L</code> / <code>Super + ]</code> | 切换组内下一个窗口 |
 | <code>Super + J</code> | 切换 Dwindle 分割方向 |
@@ -544,7 +545,7 @@ Hyprland、niri、Mango 和 Umbriel 共用 <code>screenshot</code> 脚本，按�
 | <code>Super + ,/.</code> | 并入右侧窗口 / 弹出列底部窗口 |
 | <code>Super + Home/End</code> | 聚焦第一列/最后一列 |
 | <code>Super + Ctrl + Home/End</code> | 把列移到最前/最后 |
-| <code>Super + G</code> / <code>Super + Ctrl + G</code> | 居中当前列 / 居中完整可见列 |
+| <code>Super + G</code> / <code>Super + Ctrl + G</code> / <code>Super + Shift + G</code> | 居中当前列 / 居中完整可见列 / 切换窗口间隙与圆角 |
 | <code>Super + Ctrl + F</code> | 把列扩展到剩余宽度 |
 | <code>Super + /</code> | 打开 Noctalia 快捷键速查表（支持中英文搜索） |
 
@@ -580,6 +581,7 @@ Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、
 | <code>Super + F</code>、<code>Super + ,/.</code> | 整屏列宽 / 向左或右堆叠滚动窗口 |
 | <code>Super + Return</code> | 将当前窗口提升为主窗口 |
 | <code>Super + -/=</code> / 加 <code>Shift</code> | 调整主区域比例 / 主窗口数量 |
+| <code>Super + Shift + G</code> | 切换窗口间隙与圆角 |
 | <code>Super + O</code>、<code>Super + Shift + O</code> | 总览 / 字母标签跳转窗口 |
 | <code>Super + S</code> / 加 <code>Shift</code> / 加 <code>Ctrl</code> | 切换特殊工作区 / 移入并跟随 / 静默移入 |
 | <code>Super + `</code> | 启动或显隐独立的 Kitty 暂存终端 |
@@ -619,7 +621,7 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 | <code>Super + Alt + Left/Right</code> / 加 <code>Shift</code> | 切换标签页 / 重排标签页顺序 |
 | <code>Super + [/]</code>、<code>Super + ,/.</code> | 向左或右并入/弹出列、从左或右拉入窗口 |
 | <code>Super + R</code> / 加 <code>Shift</code> / 加 <code>Ctrl</code>、<code>Super + -/=</code> / 加 <code>Shift</code> | 预设列宽正反循环 / 次轴预设循环、±10% 调整主/次轴尺寸 |
-| <code>Super + Home/End</code>、<code>Super + G</code> / <code>Ctrl + G</code>、<code>Super + 鼠标中键</code> | 首/末列（加 <code>Ctrl</code> 移动）、列居中 / 浮动窗居中、按住拖曳平移滚动条带 |
+| <code>Super + Home/End</code>、<code>Super + G</code> / <code>Ctrl + G</code> / <code>Shift + G</code>、<code>Super + 鼠标中键</code> | 首/末列（加 <code>Ctrl</code> 移动）、列居中 / 浮动窗居中 / 切换窗口间隙与圆角、按住拖曳平移滚动条带 |
 | <code>Super + Space</code>、<code>Super + Alt + Space</code>、<code>Super + Alt + S/D/M/K</code> | 循环切换 / 打开 Umbriel Companion 布局面板 / 直达滚动、Dwindle、主从、堆叠布局（按工作区生效） |
 | <code>Super + Alt + J</code>、<code>Super + Ctrl + =/-</code> | 切换 Dwindle 分割方向 / 增减 Master 主窗数量 |
 | <code>Super + S</code> / 加 <code>Shift</code> / 加 <code>Ctrl</code>、<code>Super + `</code> | 显隐通用暂存区 / 移入或移出 / 单窗轮换；反引号唤出自动启动的 Kitty 暂存终端 |
@@ -635,10 +637,10 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 ### 运行时生成的配置
 
 - Noctalia 写入 <code>~/.config/niri/noctalia.kdl</code>、<code>~/.config/mango/noctalia.conf</code> 和 <code>~/.config/umbriel/noctalia.toml</code>。
-- nwg-displays 写入 <code>~/.config/niri/monitor.kdl</code>，以及 Hyprland 的 monitor/workspace Lua 模块。
-- Home Manager 首次激活时会创建 niri 的两个可写 include 文件，但主 <code>config.kdl</code> 仍由声明式配置管理。
-- Mango 首次激活时创建可写的 <code>noctalia.conf</code> 和 <code>monitors.conf</code>，主 <code>config.conf</code> 由 Home Manager 管理。
-- Umbriel 首次激活时创建可写的 <code>noctalia.toml</code> 和 <code>outputs.toml</code>，主 <code>config.toml</code> 与 <code>effects.toml</code> 由 Home Manager 管理。
+- nwg-displays 写入 <code>~/.config/niri/monitor.kdl</code>，以及 Hyprland 的 monitor/workspace Lua 模块；Hyprland 的 <code>Super + Shift + G</code> 将间隙/圆角状态持久化至 <code>~/.config/hypr/gaps.lua</code>。
+- Home Manager 首次激活时会创建 niri 的可写 include 文件（<code>noctalia.kdl</code>、<code>monitor.kdl</code>、<code>gaps.kdl</code>），主 <code>config.kdl</code> 仍由声明式配置管理。
+- Mango 首次激活时创建可写的 <code>noctalia.conf</code>、<code>monitors.conf</code> 和 <code>gaps.conf</code>，主 <code>config.conf</code> 由 Home Manager 管理。
+- Umbriel 首次激活时创建可写的 <code>noctalia.toml</code>、<code>outputs.toml</code> 和 <code>gaps.toml</code>，主 <code>config.toml</code> 与 <code>effects.toml</code> 由 Home Manager 管理。
 - 雾凇拼音通过 nixpkgs 的 `rime-ice` 数据包接入 `fcitx5-rime`；用户词库与编译产物保存在用户目录。
 - sops-nix 运行时使用主机 SSH Ed25519 密钥作为 Age 密钥来源；<code>.sops.yaml</code> 为 <code>secrets/*.yaml</code> 声明 GPG 与 Age 接收者，但仓库当前没有具体 secret 文件。
 - <code>/var/lib/sbctl</code> 保存本机 Secure Boot 私钥，必须纳入安全离线备份，但不能提交到仓库。

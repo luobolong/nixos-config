@@ -439,6 +439,7 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 | <code>Super + Shift + W</code> | Set floating and toggle pinning |
 | <code>Super + Ctrl + W</code> | Toggle pinning for an already floating window |
 | <code>Super + G</code> | Toggle window grouping |
+| <code>Super + Shift + G</code> | Toggle window gaps and rounding (0 vs default 5/10px gaps, 10px corners) |
 | <code>Super + Ctrl + H</code> / <code>Super + [</code> | Select the previous group member |
 | <code>Super + Ctrl + L</code> / <code>Super + ]</code> | Select the next group member |
 | <code>Super + J</code> | Toggle the Dwindle split direction |
@@ -544,7 +545,7 @@ The smart directional helper first inspects the focused window. Floating move an
 | <code>Super + ,/.</code> | Consume the window to the right / expel the bottom window |
 | <code>Super + Home/End</code> | Focus the first/last column |
 | <code>Super + Ctrl + Home/End</code> | Move the column to the beginning/end |
-| <code>Super + G</code> / <code>Super + Ctrl + G</code> | Center the current column / all fully visible columns |
+| <code>Super + G</code> / <code>Super + Ctrl + G</code> / <code>Super + Shift + G</code> | Center the current column / all fully visible columns / toggle window gaps and rounding |
 | <code>Super + Ctrl + F</code> | Expand the column into remaining width |
 | <code>Super + /</code> | Open the Noctalia keybind cheatsheet (Chinese/English search) |
 
@@ -580,6 +581,7 @@ Every tag starts with a half-width scroller layout. Width presets follow niri's 
 | <code>Super + F</code>, <code>Super + ,/.</code> | Full-width column / stack scroller windows left or right |
 | <code>Super + Return</code> | Promote the focused window to master |
 | <code>Super + -/=</code> / with <code>Shift</code> | Adjust master ratio / master count |
+| <code>Super + Shift + G</code> | Toggle window gaps and rounding |
 | <code>Super + O</code>, <code>Super + Shift + O</code> | Overview / jump to a window by letter label |
 | <code>Super + S</code> / with <code>Shift</code> / with <code>Ctrl</code> | Toggle special workspace / move and follow / send silently |
 | <code>Super + `</code> | Launch or toggle a dedicated Kitty scratch terminal |
@@ -619,7 +621,7 @@ Core shortcuts stay aligned with Hyprland and niri habits while exposing Umbriel
 | <code>Super + Alt + Left/Right</code> / with <code>Shift</code> | Focus previous/next tab / reorder tabs |
 | <code>Super + [/]</code>, <code>Super + ,/.</code> | Consume or expel left/right; pull neighboring window from left/right |
 | <code>Super + R</code> / with <code>Shift</code> / with <code>Ctrl</code>, <code>Super + -/=</code> / with <code>Shift</code> | Cycle primary/secondary presets; adjust primary/secondary extent by 10% |
-| <code>Super + Home/End</code>, <code>Super + G</code> / <code>Ctrl + G</code>, <code>Super + middle mouse</code> | First/last column (with <code>Ctrl</code> to move), center column / floating window, hold to pan the scrolling strip |
+| <code>Super + Home/End</code>, <code>Super + G</code> / <code>Ctrl + G</code> / <code>Shift + G</code>, <code>Super + middle mouse</code> | First/last column (with <code>Ctrl</code> to move), center column / floating window / toggle window gaps and rounding, hold to pan the scrolling strip |
 | <code>Super + Space</code>, <code>Super + Alt + Space</code>, <code>Super + Alt + S/D/M/K</code> | Cycle layout / open Umbriel Companion panel / select scrolling, dwindle, master, or stacking per workspace |
 | <code>Super + Alt + J</code>, <code>Super + Ctrl + =/-</code> | Toggle dwindle split direction / increase or decrease master count |
 | <code>Super + S</code> / with <code>Shift</code> / with <code>Ctrl</code>, <code>Super + `</code> | Toggle general scratchpad / move in or out / cycle one window at a time; grave toggles an auto-launching Kitty scratchpad |
@@ -635,10 +637,10 @@ Bundled shader presets and pools are generated into <code>~/.config/umbriel/effe
 ### Runtime-generated configuration
 
 - Noctalia writes <code>~/.config/niri/noctalia.kdl</code>, <code>~/.config/mango/noctalia.conf</code>, and <code>~/.config/umbriel/noctalia.toml</code>.
-- nwg-displays writes <code>~/.config/niri/monitor.kdl</code> and Hyprland monitor/workspace Lua modules.
-- Home Manager creates the two writable niri include files on first activation while keeping the main <code>config.kdl</code> declarative.
-- Mango activation creates writable <code>noctalia.conf</code> and <code>monitors.conf</code> includes; Home Manager manages the main <code>config.conf</code>.
-- Umbriel activation creates writable <code>noctalia.toml</code> and <code>outputs.toml</code> includes; Home Manager manages <code>config.toml</code> and <code>effects.toml</code>.
+- nwg-displays writes <code>~/.config/niri/monitor.kdl</code> and Hyprland monitor/workspace Lua modules; Hyprland persists its <code>Super + Shift + G</code> gap/rounding toggle to <code>~/.config/hypr/gaps.lua</code>.
+- Home Manager creates niri's writable include files (<code>noctalia.kdl</code>, <code>monitor.kdl</code>, <code>gaps.kdl</code>) on first activation while keeping the main <code>config.kdl</code> declarative.
+- Mango activation creates writable <code>noctalia.conf</code>, <code>monitors.conf</code>, and <code>gaps.conf</code> includes; Home Manager manages the main <code>config.conf</code>.
+- Umbriel activation creates writable <code>noctalia.toml</code>, <code>outputs.toml</code>, and <code>gaps.toml</code> includes; Home Manager manages <code>config.toml</code> and <code>effects.toml</code>.
 - Rime Ice is supplied by nixpkgs through the `rimeDataPkgs` option of fcitx5-rime; user dictionaries and compiled data remain in the user directory.
 - At runtime, sops-nix derives an Age key from the host SSH Ed25519 key. <code>.sops.yaml</code> declares GPG and Age recipients for <code>secrets/*.yaml</code>, but no concrete secret file exists yet.
 - <code>/var/lib/sbctl</code> stores this machine's Secure Boot private keys. Keep a safe offline backup, but never commit them to the repository.

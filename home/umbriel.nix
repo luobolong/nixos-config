@@ -83,11 +83,11 @@ in
     '';
   };
 
-  # Pre-create writable includes for Noctalia's theme template and local output
-  # settings so Umbriel watches them from the first login.
+  # Pre-create writable includes for Noctalia's theme template, output settings,
+  # and persisted gap/corner-radius overrides so Umbriel watches them on first login.
   home.activation.ensureUmbrielRuntimeIncludes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     $DRY_RUN_CMD mkdir -p ${config.xdg.configHome}/umbriel
-    for file in noctalia.toml outputs.toml; do
+    for file in noctalia.toml outputs.toml gaps.toml; do
       if [[ ! -f ${config.xdg.configHome}/umbriel/$file ]]; then
         $DRY_RUN_CMD touch ${config.xdg.configHome}/umbriel/$file
       fi

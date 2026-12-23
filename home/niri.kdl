@@ -101,6 +101,11 @@ window-rule {
     open-floating true
 }
 
+// Writable gap and corner-radius override toggled by Super+Shift+G (`toggle-gaps`);
+// placed after the base layout and window rules so `gaps 0` and
+// `geometry-corner-radius 0` override both defaults cleanly.
+include optional=true "gaps.kdl"
+
 cursor {
     xcursor-theme "Bibata-Modern-Ice"
     xcursor-size 28
@@ -305,6 +310,7 @@ binds {
     Mod+Ctrl+End hotkey-overlay-title="移动窗口列到最右侧 / Move column to last" { move-column-to-last; }
     Mod+G repeat=false hotkey-overlay-title="将当前窗口列居中 / Center column" { center-column; }
     Mod+Ctrl+G repeat=false hotkey-overlay-title="将可见窗口列居中 / Center visible columns" { center-visible-columns; }
+    Mod+Shift+G repeat=false hotkey-overlay-title="切换窗口间隙与圆角 / Toggle window gaps and rounding" { spawn "toggle-gaps"; }
     Mod+Ctrl+F repeat=false hotkey-overlay-title="扩展窗口列以填满可用宽度 / Expand column to available width" { expand-column-to-available-width; }
 
     // #"快捷键帮助 / Shortcut help"

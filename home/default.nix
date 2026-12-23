@@ -83,6 +83,17 @@ let
     ];
     text = builtins.readFile ./scripts/niri-smart-direction.sh;
   };
+  toggleGaps = pkgs.writeShellApplication {
+    name = "toggle-gaps";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnugrep
+      mango
+      niri
+      umbriel
+    ];
+    text = builtins.readFile ./scripts/toggle-gaps.sh;
+  };
 in
 {
   imports = [
@@ -143,6 +154,7 @@ in
       screenshotSlurp
       screenshot
       niriSmartDirection
+      toggleGaps
       brightnessctl
       playerctl
       mpv
@@ -466,12 +478,11 @@ in
   # The noctalia.kdl file also signals to Noctalia that config.kdl already includes it.
   home.activation.ensureNiriRuntimeIncludes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     $DRY_RUN_CMD mkdir -p ${config.xdg.configHome}/niri
-    if [[ ! -f ${config.xdg.configHome}/niri/noctalia.kdl ]]; then
-      $DRY_RUN_CMD touch ${config.xdg.configHome}/niri/noctalia.kdl
-    fi
-    if [[ ! -f ${config.xdg.configHome}/niri/monitor.kdl ]]; then
-      $DRY_RUN_CMD touch ${config.xdg.configHome}/niri/monitor.kdl
-    fi
+    for file in noctalia.kdl monitor.kdl gaps.kdl; do
+      if [[ ! -f ${config.xdg.configHome}/niri/$file ]]; then
+        $DRY_RUN_CMD touch ${config.xdg.configHome}/niri/$file
+      fi
+    done
   '';
 
   xdg.configFile."fcitx5/profile".text = ''

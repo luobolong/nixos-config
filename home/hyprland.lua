@@ -2,6 +2,9 @@
 local mainMod = "SUPER"
 local terminal = "kitty"
 local fileManager = "dolphin"
+local defaultGapsIn = 5
+local defaultGapsOut = 10
+local defaultRounding = 10
 
 -- Noctalia generates this module when its Hyprland template is enabled. Keep
 -- startup working before the first render or when the template is disabled.
@@ -65,13 +68,13 @@ hl.config({
     workspace_swipe_forever = false,
   },
   general = {
-    gaps_in = 5,
-    gaps_out = 10,
+    gaps_in = defaultGapsIn,
+    gaps_out = defaultGapsOut,
     border_size = 2,
     layout = "dwindle",
   },
   decoration = {
-    rounding = 10,
+    rounding = defaultRounding,
     blur = {
       enabled = true,
       size = 10,
@@ -97,6 +100,10 @@ hl.config({
     preserve_split = true,
   },
 })
+
+-- Apply any persisted gap/rounding override written by Super+Shift+G.
+package.loaded["gaps"] = nil
+pcall(require, "gaps")
 
 -- Noctalia publishes an ext-background-effect blur region for its bar. A
 -- window_rule cannot match that layer-shell surface, so scope the layer rule
@@ -237,6 +244,76 @@ hl.bind(
   hl.dsp.group.toggle(),
   { description = "切换窗口分组 / Toggle grouping" }
 )
+local function hasNonZeroGap(value)
+  if type(value) == "number" then
+    return value > 0
+  end
+  if type(value) == "table" then
+    for _, side in pairs(value) do
+      if (tonumber(side) or 0) > 0 then
+        return true
+      end
+    end
+    return false
+  end
+  if type(value) == "string" then
+    for number in value:gmatch("%d+") do
+      if (tonumber(number) or 0) > 0 then
+        return true
+      end
+    end
+    return false
+  end
+  return false
+end
+
+local function persistGapsState(disabled)
+  local configHome = os.getenv("XDG_CONFIG_HOME")
+  if not configHome or configHome == "" then
+    local home = os.getenv("HOME")
+    if not home or home == "" then
+      return
+    end
+    configHome = home .. "/.config"
+  end
+  local path = configHome .. "/hypr/gaps.lua"
+  local tmpPath = path .. ".tmp"
+  local file = io.open(tmpPath, "w")
+  if not file then
+    return
+  end
+  if disabled then
+    file:write(
+      "hl.config({\n"
+        .. "  general = {\n"
+        .. "    gaps_in = 0,\n"
+        .. "    gaps_out = 0,\n"
+        .. "  },\n"
+        .. "  decoration = {\n"
+        .. "    rounding = 0,\n"
+        .. "  },\n"
+        .. "})\n"
+    )
+  end
+  file:close()
+  os.rename(tmpPath, path)
+end
+
+hl.bind(mainMod .. " + SHIFT + G", function()
+  local enabled = hasNonZeroGap(hl.get_config("general.gaps_in"))
+    or hasNonZeroGap(hl.get_config("general.gaps_out"))
+    or (tonumber(hl.get_config("decoration.rounding")) or 0) > 0
+  hl.config({
+    general = {
+      gaps_in = enabled and 0 or defaultGapsIn,
+      gaps_out = enabled and 0 or defaultGapsOut,
+    },
+    decoration = {
+      rounding = enabled and 0 or defaultRounding,
+    },
+  })
+  persistGapsState(enabled)
+end, { description = "切换窗口间隙与圆角 / Toggle window gaps and rounding" })
 hl.bind(
   mainMod .. " + L",
   hl.dsp.exec_cmd("hyprlock"),

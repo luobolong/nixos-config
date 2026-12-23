@@ -11,7 +11,7 @@
 files = ["effects.toml"]
 
 [include.optional]
-files = ["outputs.toml", "noctalia.toml"]
+files = ["outputs.toml", "gaps.toml", "noctalia.toml"]
 
 # ==============================================================================
 # General & environment
@@ -75,12 +75,12 @@ size = 28
 
 # ==============================================================================
 # Appearance & animations
-# Colors are omitted here so ~/.config/umbriel/noctalia.toml supplies the active
-# palette without being overridden by the main config.
+# Colors, corner_radius (default 10), and layout.gap (default 8) are omitted here
+# so ~/.config/umbriel/noctalia.toml and ~/.config/umbriel/gaps.toml can supply
+# runtime overrides without being overridden by this main config.
 [appearance]
 prefer_no_csd = true
 border_width = 2
-corner_radius = 10
 opaque_fullscreen = true
 
 # Match Hyprland and niri's four-pass background blur while keeping neutral colors.
@@ -113,9 +113,9 @@ blur = true
 [workspaces]
 back_and_forth = false
 
+# Leave `gap` at Umbriel's built-in default (8) so gaps.toml can persist `gap = 0`.
 [layout]
 mode = "scrolling"
-gap = 8
 extent_presets = [0.33333, 0.5, 0.66667, 1.0]
 
 [layout.scrolling]
@@ -410,6 +410,7 @@ blur_optimized = false
 "Mod+Ctrl+End" = "column-move-to-last" # 移动窗口列到最右侧 / Move column to last
 "Mod+G" = { action = "column-center", repeat = false } # 将当前窗口列居中 / Center column
 "Mod+Ctrl+G" = { action = "window-center", repeat = false } # 将当前浮动窗口居中 / Center floating window
+"Mod+Shift+G" = { action = "spawn toggle-gaps", repeat = false } # 切换窗口间隙与圆角 / Toggle window gaps and rounding
 "Mod+MouseMiddle" = "layout-scroll-drag" # 按住中键拖动平移滚动条带 / Drag to pan scrolling strip
 
 # 6. 多布局切换与专用控制 / Per-workspace layouts and controls
