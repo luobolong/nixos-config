@@ -46,6 +46,16 @@ let
     Path(sys.argv[2]).write_text(text.rstrip("\n") + "\n\n" + marker + "\n", encoding="utf-8")
     PY
   '';
+  stackingFocus = pkgs.writeShellApplication {
+    name = "umbriel-stacking-focus";
+    runtimeInputs = [
+      pkgs.python3
+      pkgs.umbriel
+    ];
+    text = ''
+      exec python3 ${./scripts/umbriel-stacking-focus.py}
+    '';
+  };
 in
 {
   # Replace any existing copy directly so stale .hm-backup files cannot block
@@ -93,4 +103,24 @@ in
       fi
     done
   '';
+
+  # Switch pointer focus to click-to-focus ("off") while the focused workspace
+  # uses stacking, restoring umbriel.toml's sloppy focus on tiling layouts.
+  systemd.user.services.umbriel-stacking-focus = {
+    Unit = {
+      Description = "Use click-to-focus in Umbriel stacking workspaces";
+      After = [ "umbriel-session.target" ];
+      PartOf = [ "umbriel-session.target" ];
+      ConditionEnvironment = "UMBRIEL_SOCKET";
+    };
+    Service = {
+      ExecStart = lib.getExe stackingFocus;
+      KillMode = "mixed";
+      Restart = "on-failure";
+      RestartSec = "1s";
+    };
+    Install = {
+      WantedBy = [ "umbriel-session.target" ];
+    };
+  };
 }

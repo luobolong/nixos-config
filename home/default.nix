@@ -260,6 +260,7 @@ in
     enableZshIntegration = true;
     nix-direnv.enable = true;
   };
+  dconf.settings."org/gnome/desktop/wm/preferences".button-layout = ":minimize,maximize,close";
   gtk = {
     enable = true;
     colorScheme = "dark";
@@ -267,6 +268,8 @@ in
       name = "Papirus-Dark";
       package = pkgs.papirus-icon-theme;
     };
+    gtk3.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
+    gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
   };
   qt = {
     enable = true;

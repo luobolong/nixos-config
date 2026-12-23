@@ -65,6 +65,8 @@ left = "none"
 right = "none"
 
 # Do not let pointer hover unexpectedly scroll a long horizontal strip.
+# `umbriel-stacking-focus.service` overrides `follows_mouse` to "off" while the
+# focused workspace is in stacking mode so overlapping windows use click-to-focus.
 [input.focus]
 follows_mouse = "sloppy"
 follows_mouse_max_scroll = 0.0
