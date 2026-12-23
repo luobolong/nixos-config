@@ -1,0 +1,516 @@
+# Umbriel 1.1.0 configuration.
+# Keybinding habits follow hyprland.lua and niri.kdl, extended with Umbriel-native
+# features (per-workspace layouts, spread overview, tab groups, named scratchpads,
+# native zoom, windowed fullscreen, and submaps for screencast, effects, and arrange).
+
+# ==============================================================================
+# Includes
+# Keep noctalia.toml last in [include.optional] so Noctalia's template apply hook
+# recognizes it without rewriting this read-only Home Manager symlink.
+[include]
+files = ["effects.toml"]
+
+[include.optional]
+files = ["outputs.toml", "noctalia.toml"]
+
+# ==============================================================================
+# General & environment
+[general]
+show_cheatsheet = false
+
+[environment]
+NIXOS_OZONE_WL = "1"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+XMODIFIERS = "@im=fcitx"
+
+# ==============================================================================
+# Input & gestures
+[input]
+tiled_edge_resize = true
+
+[input.keyboard]
+layout = "us"
+repeat_delay = 600
+repeat_rate = 25
+numlock_toggle = true
+
+# External mouse uses flat acceleration, matching Hyprland, niri, and Mango.
+[input.mouse]
+accel_profile = "flat"
+sensitivity = 0.0
+
+[input.touchpad]
+tap = true
+tap_and_drag = true
+drag_lock = "timeout"
+tap_button_map = "left_right_middle"
+disable_while_typing = true
+natural_scroll = true
+click_method = "clickfinger"
+scroll_method = "two_finger"
+scroll_factor = 0.5
+accel_profile = "adaptive"
+sensitivity = 0.0
+
+[input.touchpad.gestures.three_finger]
+up = "workspaces"
+down = "workspaces"
+left = "workspaces"
+right = "workspaces"
+
+[input.touchpad.gestures.four_finger]
+up = "overview"
+down = "overview_spread"
+left = "none"
+right = "none"
+
+# Do not let pointer hover unexpectedly scroll a long horizontal strip.
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.0
+
+[input.cursor]
+theme = "Bibata-Modern-Ice"
+size = 28
+
+# ==============================================================================
+# Appearance & animations
+# Colors are omitted here so ~/.config/umbriel/noctalia.toml supplies the active
+# palette without being overridden by the main config.
+[appearance]
+prefer_no_csd = true
+border_width = 2
+corner_radius = 10
+opaque_fullscreen = true
+
+# Match Hyprland and niri's four-pass background blur while keeping neutral colors.
+[appearance.blur]
+enabled = true
+passes = 4
+radius = 3
+noise = 0.02
+brightness = 1.0
+contrast = 1.0
+saturation = 1.0
+
+[appearance.tab_bar]
+style = "titles"
+position = "top"
+height = 24
+font = "JetBrainsMono Nerd Font 9"
+overflow = "scroll"
+
+[appearance.title_bar]
+mode = "off"
+height = 28
+font = "Inter 10"
+
+[animation.scratchpad]
+blur = true
+
+# ==============================================================================
+# Workspaces, layouts & named scratchpads
+[workspaces]
+back_and_forth = false
+
+[layout]
+mode = "scrolling"
+gap = 8
+extent_presets = [0.33333, 0.5, 0.66667, 1.0]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+center_focused = "never"
+
+[layout.dwindle]
+preserve_split = true
+
+[layout.master]
+position = "left"
+default_width_fraction = 0.55
+new_becomes_master = false
+
+[layout.tabs]
+default_display = "normal"
+new_tab_position = "after_active"
+middle_click_closes = true
+
+# General holding scratchpad (analogous to Hyprland's special workspace S).
+[[scratchpad]]
+name = "general"
+proportional_size = true
+
+# Dedicated drop-down Kitty scratchpad terminal (analogous to Mango's Super+`).
+[[scratchpad]]
+name = "terminal"
+spawn_when_empty = "kitty"
+hide_when_empty = true
+proportional_size = true
+capture_launches = false
+
+# ==============================================================================
+# Overview & hot corners
+[overview]
+titles = true
+close_buttons = true
+
+[overview.spread]
+all_workspaces = true
+all_outputs = true
+workspace_strip = true
+
+[hot_corners.top_left]
+enabled = false
+
+# ==============================================================================
+# Window rules
+# Catppuccin glass effect for Kitty and Dolphin, matching Hyprland and Mango.
+[[window_rule]]
+match.app_id = "^(kitty|org[.]kde[.]dolphin)$"
+match.is_focused = true
+opacity = 0.90
+blur = true
+
+[[window_rule]]
+match.app_id = "^(kitty|org[.]kde[.]dolphin)$"
+match.is_focused = false
+opacity = 0.78
+blur = true
+
+# Utility and portal windows open floating.
+[[window_rule]]
+match.app_id = "^io[.]missioncenter[.]MissionCenter$"
+default_floating = true
+default_floating_size = { width = 0.65, height = 0.7 }
+
+[[window_rule]]
+match.app_id = "^QQ$"
+match.title = "^图片查看器$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^firefox$"
+match.title = "^([Bb]itwarden|.*[Ee]xtension:.*[Bb]itwarden.*)$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+# Show server-side title bars automatically in the stacking layout only.
+[[window_rule]]
+match.layout = "stacking"
+title_bar = "on"
+
+[[window_rule]]
+match.is_maximized_to_edges = true
+title_bar = "off"
+
+# ==============================================================================
+# Layer rules
+# Keep Noctalia's transparent top bar unblurred, matching Hyprland, niri, and Mango.
+# `bar.default.compositor_blur = false` stops Noctalia from publishing a bar blur
+# region; `blur_ignore_alpha = 1.0` also suppresses any protocol blur on transparent
+# or translucent bar pixels if it is ever re-enabled in Noctalia's UI.
+[[layer_rule]]
+match.namespace = "^noctalia-bar-.+$"
+blur = false
+blur_popups = false
+blur_ignore_alpha = 1.0
+
+# Noctalia panels (bar-attached dropdowns and floating panels) publish exact
+# rounded-rect ext-background-effect blur regions synced to their reveal animation.
+# Keeping `blur_ignore_alpha = 0.0` ensures attached dropdowns still get blurred
+# even when `bar.default.background_opacity = 0.0`, while `blur = false` lets the
+# client region clip blur to the panel body without blurring outer shadow margins.
+[[layer_rule]]
+match.namespace = "^noctalia-(panel|attached-panel)$"
+blur = false
+blur_popups = false
+blur_ignore_alpha = 0.0
+blur_optimized = false
+
+# Notifications, OSDs, the window switcher, and the dock (when enabled in Noctalia)
+# also publish ext-background-effect regions and open over live windows.
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|osd|window-switcher|overview-launcher)$"
+blur = false
+blur_popups = false
+blur_optimized = false
+
+# ==============================================================================
+# Keybinds
+# Mod+Left-drag (move) and Mod+Right-drag (resize) are built into Umbriel.
+[keybinds]
+
+# 1. 窗口与会话 / Windows and session
+"Mod+Q" = { action = "window-close", repeat = false } # 关闭当前窗口 / Close window
+"Alt+F4" = { action = "window-close", repeat = false } # 关闭当前窗口 / Close window
+"Mod+Alt+F4" = { action = "window-kill", repeat = false } # 强制结束当前窗口 / Force kill window
+"Mod+W" = { action = "window-toggle-floating", repeat = false } # 切换窗口浮动 / Toggle floating
+"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false } # 切换浮动窗口与平铺窗口焦点 / Focus floating or tiled window
+"Mod+Ctrl+W" = { action = "window-toggle-pinned", repeat = false } # 切换窗口置顶 / Toggle window pin
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false } # 切换窗口全屏 / Toggle fullscreen
+"Mod+F11" = { action = "window-toggle-fullscreen", repeat = false } # 切换窗口全屏 / Toggle fullscreen
+"Mod+F" = { action = "window-toggle-maximize", repeat = false } # 切换窗口列最大宽度 / Toggle full-width column
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false } # 切换窗口最大化 / Toggle maximize
+"Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false } # 切换窗口内全屏 / Toggle windowed fullscreen
+"Mod+N" = { action = "window-minimize", repeat = false } # 最小化浮动窗口 / Minimize floating window
+"Mod+Shift+N" = { action = "window-restore-minimized", repeat = false } # 恢复最近最小化窗口 / Restore latest minimized window
+"Mod+Ctrl+D" = { action = "workspace-toggle-show-desktop", repeat = false } # 切换显示桌面 / Toggle show desktop
+
+"Mod+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false, allow_when_locked = true, allow_when_inhibited = true } # 锁定屏幕 / Lock screen
+"Alt+Tab" = { action = "spawn noctalia msg window-switcher", repeat = false } # 打开窗口切换器 / Window switcher
+"Mod+Tab" = { action = "workspace-focus-last", repeat = false } # 切换到上次工作区 / Previous workspace
+"Mod+Alt+Tab" = { action = "window-focus-last", repeat = false } # 切换到上次聚焦窗口 / Focus previous window
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false } # 切换应用独占快捷键 / Toggle shortcut inhibition
+"Mod+Shift+E" = { action = "session-quit", repeat = false } # 退出 Umbriel 会话 / Quit Umbriel session
+"Mod+Ctrl+Shift+R" = { action = "config-reload", repeat = false } # 重新加载 Umbriel 配置 / Reload Umbriel config
+"Mod+Slash" = { action = "spawn noctalia msg panel-toggle soul/umbriel-keybinds:panel", repeat = false } # 打开快捷键速查表 / Keybind cheatsheet
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false } # 打开 Umbriel 原生速查表 / Toggle built-in cheatsheet
+
+# 2. 焦点、移动、大小与显示器 / Focus, movement, sizing, and displays
+"Mod+Left" = "window-focus-left" # 切换焦点：向左 / Focus left
+"Mod+Right" = "window-focus-right" # 切换焦点：向右 / Focus right
+"Mod+Up" = "window-focus-up" # 切换焦点：向上 / Focus up
+"Mod+Down" = "window-focus-down" # 切换焦点：向下 / Focus down
+"Mod+H" = "window-focus-left" # 切换焦点：向左 / Focus left
+"Mod+L" = "window-focus-right" # 切换焦点：向右 / Focus right
+"Mod+K" = "window-focus-up" # 切换焦点：向上 / Focus up
+"Mod+J" = "window-focus-down" # 切换焦点：向下 / Focus down
+
+"Mod+Ctrl+Left" = "column-move-left" # 向左移动窗口列 / Move column left
+"Mod+Ctrl+Right" = "column-move-right" # 向右移动窗口列 / Move column right
+"Mod+Ctrl+Up" = "window-move-up" # 向上移动窗口 / Move window up
+"Mod+Ctrl+Down" = "window-move-down" # 向下移动窗口 / Move window down
+"Mod+Ctrl+H" = "column-move-left" # 向左移动窗口列 / Move column left
+"Mod+Ctrl+L" = "column-move-right" # 向右移动窗口列 / Move column right
+"Mod+Ctrl+K" = "window-move-up" # 向上移动窗口 / Move window up
+"Mod+Ctrl+J" = "window-move-down" # 向下移动窗口 / Move window down
+
+# Shift+方向键同时支持平铺块与浮动窗口缩放（对齐 Hyprland/Mango）。
+"Mod+Shift+Left" = "window-modify-primary-extent -0.05" # 缩小宽度 / Narrower
+"Mod+Shift+Right" = "window-modify-primary-extent +0.05" # 增大宽度 / Wider
+"Mod+Shift+Up" = "window-modify-secondary-extent -0.05" # 缩小高度 / Shorter
+"Mod+Shift+Down" = "window-modify-secondary-extent +0.05" # 增大高度 / Taller
+
+# Shift+H/J/K/L 切换显示器（对齐 niri/Mango）。
+"Mod+Shift+H" = "output-focus-left" # 切换到左侧显示器 / Focus left display
+"Mod+Shift+L" = "output-focus-right" # 切换到右侧显示器 / Focus right display
+"Mod+Shift+K" = "output-focus-up" # 切换到上方显示器 / Focus display above
+"Mod+Shift+J" = "output-focus-down" # 切换到下方显示器 / Focus display below
+
+"Mod+Ctrl+Shift+Left" = "column-move-to-output-left" # 移动窗口列到左侧显示器 / Move column to left display
+"Mod+Ctrl+Shift+Right" = "column-move-to-output-right" # 移动窗口列到右侧显示器 / Move column to right display
+"Mod+Ctrl+Shift+Up" = "column-move-to-output-up" # 移动窗口列到上方显示器 / Move column to display above
+"Mod+Ctrl+Shift+Down" = "column-move-to-output-down" # 移动窗口列到下方显示器 / Move column to display below
+"Mod+Ctrl+Shift+H" = "column-move-to-output-left" # 移动窗口列到左侧显示器 / Move column to left display
+"Mod+Ctrl+Shift+L" = "column-move-to-output-right" # 移动窗口列到右侧显示器 / Move column to right display
+"Mod+Ctrl+Shift+K" = "column-move-to-output-up" # 移动窗口列到上方显示器 / Move column to display above
+"Mod+Ctrl+Shift+J" = "column-move-to-output-down" # 移动窗口列到下方显示器 / Move column to display below
+
+# 3. 应用 / Applications
+"Mod+T" = { action = "spawn kitty", repeat = false } # 打开终端 Kitty / Open terminal Kitty
+"Mod+Shift+T" = { action = "spawn-floating kitty", repeat = false } # 以浮动模式打开终端 Kitty / Open floating terminal Kitty
+"Mod+E" = { action = "spawn dolphin", repeat = false } # 打开文件管理器 Dolphin / Open file manager Dolphin
+"Mod+C" = { action = "spawn code", repeat = false } # 打开编辑器 VS Code / Open editor VS Code
+"Mod+B" = { action = "spawn firefox", repeat = false } # 打开浏览器 Firefox / Open browser Firefox
+"Ctrl+Shift+Escape" = { action = "spawn missioncenter", repeat = false } # 打开系统监视器 / System monitor
+"Mod+A" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false } # 打开应用启动器 / Application launcher
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false } # 打开剪贴板历史 / Clipboard history
+"Mod+Shift+D" = { action = "spawn noctalia msg panel-toggle prponkshe/umbriel-displays:panel", repeat = false } # 打开显示器设置面板 / Open display settings panel
+
+# 4. 工作区 / Workspaces
+"Mod+1" = "workspace-switch --index 1" # 切换到工作区 1 / Focus workspace 1
+"Mod+2" = "workspace-switch --index 2" # 切换到工作区 2 / Focus workspace 2
+"Mod+3" = "workspace-switch --index 3" # 切换到工作区 3 / Focus workspace 3
+"Mod+4" = "workspace-switch --index 4" # 切换到工作区 4 / Focus workspace 4
+"Mod+5" = "workspace-switch --index 5" # 切换到工作区 5 / Focus workspace 5
+"Mod+6" = "workspace-switch --index 6" # 切换到工作区 6 / Focus workspace 6
+"Mod+7" = "workspace-switch --index 7" # 切换到工作区 7 / Focus workspace 7
+"Mod+8" = "workspace-switch --index 8" # 切换到工作区 8 / Focus workspace 8
+"Mod+9" = "workspace-switch --index 9" # 切换到工作区 9 / Focus workspace 9
+"Mod+0" = "workspace-switch --index 10" # 切换到工作区 10 / Focus workspace 10
+
+"Mod+Shift+1" = { action = "column-move-to-workspace --index 1", repeat = false } # 移动窗口列到工作区 1 / Move column to workspace 1
+"Mod+Shift+2" = { action = "column-move-to-workspace --index 2", repeat = false } # 移动窗口列到工作区 2 / Move column to workspace 2
+"Mod+Shift+3" = { action = "column-move-to-workspace --index 3", repeat = false } # 移动窗口列到工作区 3 / Move column to workspace 3
+"Mod+Shift+4" = { action = "column-move-to-workspace --index 4", repeat = false } # 移动窗口列到工作区 4 / Move column to workspace 4
+"Mod+Shift+5" = { action = "column-move-to-workspace --index 5", repeat = false } # 移动窗口列到工作区 5 / Move column to workspace 5
+"Mod+Shift+6" = { action = "column-move-to-workspace --index 6", repeat = false } # 移动窗口列到工作区 6 / Move column to workspace 6
+"Mod+Shift+7" = { action = "column-move-to-workspace --index 7", repeat = false } # 移动窗口列到工作区 7 / Move column to workspace 7
+"Mod+Shift+8" = { action = "column-move-to-workspace --index 8", repeat = false } # 移动窗口列到工作区 8 / Move column to workspace 8
+"Mod+Shift+9" = { action = "column-move-to-workspace --index 9", repeat = false } # 移动窗口列到工作区 9 / Move column to workspace 9
+"Mod+Shift+0" = { action = "column-move-to-workspace --index 10", repeat = false } # 移动窗口列到工作区 10 / Move column to workspace 10
+
+"Mod+Page_Down" = "workspace-next" # 切换到下方工作区 / Focus workspace below
+"Mod+Page_Up" = "workspace-previous" # 切换到上方工作区 / Focus workspace above
+"Mod+U" = "workspace-next" # 切换到下方工作区 / Focus workspace below
+"Mod+I" = "workspace-previous" # 切换到上方工作区 / Focus workspace above
+
+"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next" # 移动窗口列到下方工作区 / Move column to workspace below
+"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous" # 移动窗口列到上方工作区 / Move column to workspace above
+"Mod+Ctrl+U" = "column-move-to-workspace-next" # 移动窗口列到下方工作区 / Move column to workspace below
+"Mod+Ctrl+I" = "column-move-to-workspace-previous" # 移动窗口列到上方工作区 / Move column to workspace above
+
+"Mod+Shift+Page_Down" = "workspace-move-down" # 向下调整工作区顺序 / Move workspace down
+"Mod+Shift+Page_Up" = "workspace-move-up" # 向上调整工作区顺序 / Move workspace up
+"Mod+Shift+U" = "workspace-move-down" # 向下调整工作区顺序 / Move workspace down
+"Mod+Shift+I" = "workspace-move-up" # 向上调整工作区顺序 / Move workspace up
+
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 } # 切换到下方工作区 / Focus workspace below
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 } # 切换到上方工作区 / Focus workspace above
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 } # 移动窗口列到下方工作区 / Move column to workspace below
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 } # 移动窗口列到上方工作区 / Move column to workspace above
+
+# 5. 滚动布局、双总览与标签组 / Scrollable layout, overviews, and tab groups
+"Mod+O" = { action = "overview-toggle", repeat = false } # 切换窗口与工作区总览 / Toggle workspace overview
+"Mod+Shift+O" = { action = "overview-toggle spread", repeat = false } # 切换全工作区窗口平铺总览 / Toggle spread overview
+
+"Mod+Backslash" = { action = "column-toggle-tabbed", repeat = false } # 切换窗口列标签页模式 / Toggle tabbed column
+"Mod+Shift+Backslash" = { action = "column-toggle-tab-bar", repeat = false } # 隐藏或显示标签栏 / Toggle tab bar visibility
+"Mod+Alt+Left" = "column-focus-tab-previous" # 切换到组内上一个标签页 / Previous tab
+"Mod+Alt+Right" = "column-focus-tab-next" # 切换到组内下一个标签页 / Next tab
+"Mod+Alt+Shift+Left" = "column-move-tab-previous" # 将当前标签页前移一位 / Move tab left
+"Mod+Alt+Shift+Right" = "column-move-tab-next" # 将当前标签页后移一位 / Move tab right
+
+"Mod+BracketLeft" = { action = "window-consume-or-expel-left", repeat = false } # 向左并入或移出窗口列 / Consume or expel window left
+"Mod+BracketRight" = { action = "window-consume-or-expel-right", repeat = false } # 向右并入或移出窗口列 / Consume or expel window right
+"Mod+Comma" = { action = "window-consume-from-left", repeat = false } # 将左侧窗口并入当前列 / Consume left window into column
+"Mod+Period" = { action = "window-consume-from-right", repeat = false } # 将右侧窗口并入当前列 / Consume right window into column
+
+"Mod+R" = { action = "window-cycle-primary-extent", repeat = false } # 切换到下一档预设列宽 / Next preset column width
+"Mod+Shift+R" = { action = "window-cycle-primary-extent-back", repeat = false } # 切换到上一档预设列宽 / Previous preset column width
+"Mod+Ctrl+R" = { action = "window-cycle-secondary-extent", repeat = false } # 循环切换次轴预设尺寸 / Cycle secondary extent preset
+"Mod+Minus" = "window-modify-primary-extent -0.1" # 窗口列宽度减少 10% / Decrease column width 10%
+"Mod+Equal" = "window-modify-primary-extent +0.1" # 窗口列宽度增加 10% / Increase column width 10%
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1" # 窗口高度减少 10% / Decrease window height 10%
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1" # 窗口高度增加 10% / Increase window height 10%
+
+"Mod+Home" = "column-focus-first" # 切换到首列 / Focus first column
+"Mod+End" = "column-focus-last" # 切换到末列 / Focus last column
+"Mod+Ctrl+Home" = "column-move-to-first" # 移动窗口列到最左侧 / Move column to first
+"Mod+Ctrl+End" = "column-move-to-last" # 移动窗口列到最右侧 / Move column to last
+"Mod+G" = { action = "column-center", repeat = false } # 将当前窗口列居中 / Center column
+"Mod+Ctrl+G" = { action = "window-center", repeat = false } # 将当前浮动窗口居中 / Center floating window
+"Mod+MouseMiddle" = "layout-scroll-drag" # 按住中键拖动平移滚动条带 / Drag to pan scrolling strip
+
+# 6. 多布局切换与专用控制 / Per-workspace layouts and controls
+"Mod+Space" = { action = "workspace-set-layout toggle", repeat = false } # 循环切换工作区布局 / Cycle workspace layout
+"Mod+Alt+Space" = { action = "spawn noctalia msg panel-toggle noctalia/umbriel-companion:panel", repeat = false } # 打开 Umbriel 伴侣布局面板 / Open Umbriel Companion panel
+"Mod+Alt+S" = { action = "workspace-set-layout scrolling", repeat = false } # 切换为滚动布局 / Scrolling layout
+"Mod+Alt+D" = { action = "workspace-set-layout dwindle", repeat = false } # 切换为 Dwindle 布局 / Dwindle layout
+"Mod+Alt+M" = { action = "workspace-set-layout master", repeat = false } # 切换为主从布局 / Master layout
+"Mod+Alt+K" = { action = "workspace-set-layout stacking", repeat = false } # 切换为堆叠布局 / Stacking layout
+"Mod+Alt+J" = { action = "layout-toggle-split", repeat = false } # 切换 Dwindle 平铺分割方向 / Toggle split direction
+"Mod+Ctrl+Equal" = { action = "layout-master-count-increase", repeat = false } # 增加主窗口数量 / Increase master count
+"Mod+Ctrl+Minus" = { action = "layout-master-count-decrease", repeat = false } # 减少主窗口数量 / Decrease master count
+
+# 7. 命名暂存区 / Named scratchpads
+"Mod+S" = { action = "scratchpad-toggle general", repeat = false } # 切换通用暂存区 / Toggle general scratchpad
+"Mod+Shift+S" = { action = "window-toggle-scratchpad general", repeat = false } # 将当前窗口移入或移出暂存区 / Toggle window in general scratchpad
+"Mod+Ctrl+S" = { action = "scratchpad-window-cycle general", repeat = false } # 单窗轮换显示暂存区窗口 / Cycle general scratchpad windows
+"Mod+Alt+Shift+S" = { action = "window-restore-from-scratchpad general", repeat = false } # 将暂存区窗口还原到原工作区 / Restore window from scratchpad
+"Mod+grave" = { action = "scratchpad-toggle terminal", repeat = false } # 唤出或隐藏暂存终端 Kitty / Toggle scratchpad terminal
+
+# 8. 屏幕缩放 / Screen zoom
+"Mod+Alt+Equal" = "zoom-in" # 增加屏幕放大倍率 / Zoom in
+"Mod+Alt+Minus" = "zoom-out" # 降低屏幕放大倍率 / Zoom out
+"Mod+Alt+0" = { action = "zoom-reset", repeat = false } # 恢复屏幕原始倍率 / Reset zoom to 1x
+"Mod+Alt+WheelUp" = "zoom-in" # 增加屏幕放大倍率 / Zoom in
+"Mod+Alt+WheelDown" = "zoom-out" # 降低屏幕放大倍率 / Zoom out
+
+# 9. Umbriel 专属子模式 / Umbriel-specific submaps
+# 9a. 动态投屏控制（Mod+Y） / Dynamic screencast control
+"Mod+Y" = { action = "submap screencast", repeat = false } # 进入动态投屏子模式 / Enter screencast submap
+"submap[screencast],W" = { action = "screencast-set-window", submap = "reset" } # 投屏：共享当前聚焦窗口 / Share focused window
+"submap[screencast],O" = { action = "screencast-set-output", submap = "reset" } # 投屏：共享当前显示器 / Share focused output
+"submap[screencast],F" = { action = "screencast-follow-window", submap = "reset" } # 投屏：动态跟随聚焦窗口 / Follow focused window
+"submap[screencast],M" = { action = "screencast-follow-output", submap = "reset" } # 投屏：动态跟随聚焦显示器 / Follow focused output
+"submap[screencast],S" = { action = "screencast-follow-stop", submap = "reset" } # 投屏：停止跟随并保持当前目标 / Stop following target
+"submap[screencast],C" = { action = "screencast-clear", submap = "reset" } # 投屏：暂停并清空当前投屏 / Pause and clear screencast
+"submap[screencast],Escape" = "submap reset" # 退出投屏子模式 / Exit screencast submap
+"submap[screencast],Return" = "submap reset" # 退出投屏子模式 / Exit screencast submap
+
+# 9b. 实时 GLSL 特效控制（Mod+X） / Live GLSL shader effects
+"Mod+X" = { action = "submap effects", repeat = false } # 进入着色器特效子模式 / Enter effects submap
+"submap[effects],B" = { action = "effect-border-cycle borders", repeat = false } # 轮换边框特效池（pulse/audio） / Cycle border effect pool
+"submap[effects],Shift+B" = { action = "effect-border-toggle", submap = "reset" } # 开关当前窗口边框特效 / Toggle border effect
+"submap[effects],Ctrl+B" = { action = "effect-border-reset", submap = "reset" } # 重置当前窗口边框特效 / Reset border effect
+"submap[effects],C" = { action = "effect-cursor-cycle cursors", repeat = false } # 轮换光标特效池（glow/trail/trail-path） / Cycle cursor effect pool
+"submap[effects],Shift+C" = { action = "effect-cursor-toggle", submap = "reset" } # 开关光标特效 / Toggle cursor effect
+"submap[effects],Ctrl+C" = { action = "effect-cursor-reset", submap = "reset" } # 重置光标特效 / Reset cursor effect
+"submap[effects],W" = { action = "effect-window-set scanlines", submap = "reset" } # 为当前窗口启用扫描线特效 / Enable window scanlines effect
+"submap[effects],Shift+W" = { action = "effect-window-toggle", submap = "reset" } # 开关当前窗口特效 / Toggle window effect
+"submap[effects],Ctrl+W" = { action = "effect-window-reset", submap = "reset" } # 重置当前窗口特效 / Reset window effect
+"submap[effects],S" = { action = "effect-screen-set vignette", submap = "reset" } # 为当前屏幕启用暗角特效 / Enable screen vignette effect
+"submap[effects],Shift+S" = { action = "effect-screen-toggle", submap = "reset" } # 开关当前屏幕特效 / Toggle screen effect
+"submap[effects],Ctrl+S" = { action = "effect-screen-reset", submap = "reset" } # 重置当前屏幕特效 / Reset screen effect
+"submap[effects],Escape" = "submap reset" # 退出特效子模式 / Exit effects submap
+"submap[effects],Return" = "submap reset" # 退出特效子模式 / Exit effects submap
+
+# 9c. 堆叠贴靠、临时排布、跨屏工作区与显示器管理（Mod+Z） / Stacking regions, arrange, and outputs
+"Mod+Z" = { action = "submap arrange", repeat = false } # 进入排布与显示器子模式 / Enter arrange submap
+"submap[arrange],Left" = { action = "window-set-region left", submap = "reset" } # 贴靠到左半屏 / Snap window to left half
+"submap[arrange],Right" = { action = "window-set-region right", submap = "reset" } # 贴靠到右半屏 / Snap window to right half
+"submap[arrange],Up" = { action = "window-set-region top", submap = "reset" } # 贴靠到上半屏 / Snap window to top half
+"submap[arrange],Down" = { action = "window-set-region bottom", submap = "reset" } # 贴靠到下半屏 / Snap window to bottom half
+"submap[arrange],H" = { action = "window-set-region left", submap = "reset" } # 贴靠到左半屏 / Snap window to left half
+"submap[arrange],L" = { action = "window-set-region right", submap = "reset" } # 贴靠到右半屏 / Snap window to right half
+"submap[arrange],K" = { action = "window-set-region top", submap = "reset" } # 贴靠到上半屏 / Snap window to top half
+"submap[arrange],J" = { action = "window-set-region bottom", submap = "reset" } # 贴靠到下半屏 / Snap window to bottom half
+"submap[arrange],1" = { action = "window-set-region top_left", submap = "reset" } # 贴靠到左上四分屏 / Snap window to top-left quarter
+"submap[arrange],2" = { action = "window-set-region top_right", submap = "reset" } # 贴靠到右上四分屏 / Snap window to top-right quarter
+"submap[arrange],3" = { action = "window-set-region bottom_left", submap = "reset" } # 贴靠到左下四分屏 / Snap window to bottom-left quarter
+"submap[arrange],4" = { action = "window-set-region bottom_right", submap = "reset" } # 贴靠到右下四分屏 / Snap window to bottom-right quarter
+"submap[arrange],0" = { action = "window-clear-region", submap = "reset" } # 清除贴靠并恢复原位置 / Clear snapped region
+"submap[arrange],C" = { action = "window-clear-region", submap = "reset" } # 清除贴靠并恢复原位置 / Clear snapped region
+"submap[arrange],S" = { action = "workspace-arrange scrolling", submap = "reset" } # 按滚动模板临时排布堆叠窗口 / Arrange stacking windows as scrolling
+"submap[arrange],D" = { action = "workspace-arrange dwindle", submap = "reset" } # 按 Dwindle 模板临时排布堆叠窗口 / Arrange stacking windows as dwindle
+"submap[arrange],M" = { action = "workspace-arrange master", submap = "reset" } # 按主从模板临时排布堆叠窗口 / Arrange stacking windows as master
+"submap[arrange],N" = { action = "workspace-move-to-output-next", submap = "reset" } # 将当前工作区移到下一个显示器 / Move workspace to next display
+"submap[arrange],P" = { action = "workspace-move-to-output-previous", submap = "reset" } # 将当前工作区移到上一个显示器 / Move workspace to previous display
+"submap[arrange],X" = { action = "workspace-swap-active-output-next", submap = "reset" } # 与下一个显示器交换当前工作区 / Swap active workspace with next display
+"submap[arrange],R" = { action = "workspace-return-home", submap = "reset" } # 将当前工作区归位到原显示器 / Return workspace to home display
+"submap[arrange],Shift+R" = { action = "workspace-return-home --all", submap = "reset" } # 将所有已移动工作区归位 / Return all workspaces to home displays
+"submap[arrange],O" = { action = "spawn noctalia msg panel-toggle prponkshe/umbriel-displays:panel", submap = "reset" } # 打开显示器设置面板 / Open display settings panel
+"submap[arrange],A" = { action = "spawn noctalia msg panel-toggle prponkshe/umbriel-displays:arrange", submap = "reset" } # 打开显示器排列面板 / Open display arrangement panel
+"submap[arrange],Escape" = "submap reset" # 退出排布子模式 / Exit arrange submap
+"submap[arrange],Return" = "submap reset" # 退出排布子模式 / Exit arrange submap
+
+# 10. 截图与取色 / Screenshots and colors
+"Mod+Shift+P" = { action = "spawn hyprpicker -a", repeat = false } # 拾取屏幕颜色 / Color picker
+"Mod+P" = { action = "spawn screenshot area", repeat = false } # 截图：选取区域或窗口 / Screenshot region or window
+"Mod+Ctrl+P" = { action = "spawn screenshot area true", repeat = false } # 截图：冻结画面后选取区域或窗口 / Screenshot frozen region or window
+"Mod+Alt+P" = { action = "spawn screenshot output", repeat = false } # 截图：当前显示器 / Screenshot current display
+"Print" = { action = "spawn screenshot screen", repeat = false } # 截图：所有显示器 / Screenshot all displays
+
+# 11. 媒体与亮度 / Media and brightness
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ -l 1.0", allow_when_locked = true } # 音量增加 5%（最高 100%） / Volume up 5% (max 100%)
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", allow_when_locked = true } # 音量降低 5% / Volume down 5%
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true, repeat = false } # 切换扬声器静音 / Toggle speaker mute
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true, repeat = false } # 切换麦克风静音 / Toggle microphone mute
+"XF86AudioPlay" = { action = "spawn playerctl play-pause", allow_when_locked = true, repeat = false } # 切换播放与暂停 / Play or pause
+"XF86AudioPause" = { action = "spawn playerctl play-pause", allow_when_locked = true, repeat = false } # 切换播放与暂停 / Play or pause
+"XF86AudioStop" = { action = "spawn playerctl stop", allow_when_locked = true, repeat = false } # 停止播放 / Stop playback
+"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true } # 播放上一首 / Previous track
+"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true } # 播放下一首 / Next track
+"XF86MonBrightnessUp" = { action = "spawn brightnessctl --class=backlight set 5%+", allow_when_locked = true } # 亮度增加 5% / Brightness up 5%
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl --class=backlight set 5%-", allow_when_locked = true } # 亮度降低 5% / Brightness down 5%

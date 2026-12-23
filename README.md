@@ -21,7 +21,7 @@
 | Nixpkgs | <code>nixos-unstable</code> |
 | NixOS / Home Manager state version | <code>25.11</code> |
 | 时区 | <code>Asia/Taipei</code> |
-| 桌面会话 | Hyprland、niri 与 Mango |
+| 桌面会话 | Hyprland、niri、Mango 与 Umbriel |
 | 登录管理器 | greetd + Noctalia Greeter |
 | 系统盘 | Btrfs，启用 zstd 压缩与 Snapper |
 | 启动链 | Limine（Secure Boot） |
@@ -29,7 +29,7 @@
 主要能力：
 
 - 使用 Flake 统一组合 NixOS、Home Manager、Limine、sops-nix 与 Noctalia。
-- 同时提供 Hyprland 动态平铺、niri 滚动平铺和 Mango 多布局标签式会话。
+- 同时提供 Hyprland 动态平铺、niri 滚动平铺、Mango 多布局标签式会话和 Umbriel 多布局合成器会话。
 - 由 Noctalia 提供状态栏、启动器、剪贴板、通知、壁纸和会话界面。
 - 使用 Fcitx5 + Rime Ice，提供中英文输入。
 - 使用 PipeWire、NetworkManager、BlueZ/Blueman、UDisks2 与桌面门户。
@@ -87,6 +87,8 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── niri.kdl                      # niri 配置
 │   ├── mango.nix                     # Mango 配置与可写 include 管理
 │   ├── mango.conf                    # Mango 外观、标签、布局与快捷键
+│   ├── umbriel.nix                   # Umbriel 配置、内置着色器池与可写 include 管理
+│   ├── umbriel.toml                  # Umbriel 外观、多布局、暂存区、子模式与快捷键
 │   ├── noctalia-templates.nix         # 桌面和应用模板的默认设置
 │   ├── noctalia-app-themes.nix        # GTK、Kitty、Qt/KDE 主题消费端与首次初始化
 │   ├── templates/                    # 首次登录的回退配色
@@ -321,8 +323,8 @@ sudo efibootmgr -v
 
 首次进入图形会话后建议逐项确认：
 
-- 在 Noctalia Greeter 中分别启动一次 Hyprland、niri 和 Mango，确认登录、锁屏、退出及重登正常。
-- 在对应会话运行 <code>hyprctl monitors</code>、<code>niri msg outputs</code> 或 <code>mmsg get all-monitors</code>；<code>laptop</code> 还应确认内屏存在 2880×1800@120 Hz 模式。
+- 在 Noctalia Greeter 中分别启动一次 Hyprland、niri、Mango 和 Umbriel，确认登录、锁屏、退出及重登正常。
+- 在对应会话运行 <code>hyprctl monitors</code>、<code>niri msg outputs</code>、<code>mmsg get all-monitors</code> 或 <code>umbriel outputs</code>；<code>laptop</code> 还应确认内屏存在 2880×1800@120 Hz 模式。
 - 使用 <code>journalctl -b -k | grep -Ei 'edid|displayid|amdgpu'</code> 检查 EDID 与 AMDGPU 日志。
 - 用 <code>Ctrl + Space</code> 切换 Fcitx5/Rime，并用 <code>F4</code> 选择雾凇拼音方案；候选窗异常时可运行 <code>fcitx5 -r</code> 和 <code>fcitx5-configtool</code>。
 - 检查 <code>systemctl --user --failed</code> 和 <code>systemctl --user status noctalia</code>，确认 Noctalia 等用户服务没有失败。
@@ -380,7 +382,7 @@ Snapper 快照便于本机回滚，但不能替代异机备份。至少应单独
 
 | 类别 | 配置 |
 |---|---|
-| 会话 | Noctalia Greeter 可选择 Hyprland、niri 或 Mango；Mango 原生管理 graphical-session 生命周期 |
+| 会话 | Noctalia Greeter 可选择 Hyprland、niri、Mango 或 Umbriel；Mango 与 Umbriel 均原生管理 graphical-session 生命周期 |
 | Shell | Zsh vi mode、共享历史、fzf、zoxide、eza、bat、lf |
 | 提示符 | Starship，显示系统、目录、Git 状态和语言版本 |
 | 终端 | Kitty，JetBrains Mono Nerd Font，Noctalia 动态配色，90% 透明度 |
@@ -391,7 +393,7 @@ Snapper 快照便于本机回滚，但不能替代异机备份。至少应单独
 | 编辑器 | AstroNvim 模板、绝对行号；VS Code 与 JetBrains IDE |
 | 默认程序 | Kitty 终端、Dolphin 目录、Firefox 网页、VS Code 文本、Okular PDF、Gwenview 图片、mpv 音视频、Ark 压缩包 |
 | 音频 | PipeWire 的 ALSA、32 位 ALSA 与 PulseAudio 兼容层 |
-| Wayland | GTK portal、Mango 的 wlr 共享屏幕门户、wl-clipboard、Satty、grim/slurp、nwg-displays、wlr-randr |
+| Wayland | GTK portal、Mango 的 wlr 门户、Umbriel 专用门户、wl-clipboard、Satty、grim/slurp、nwg-displays、wlr-randr |
 | 网络代理 | 从应用菜单打开 Clash Verge Rev，或运行 `clash-verge`。客户端默认不随登录启动。 |
 
 Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅用于单独运行 Mihomo 和 MetaCubeXD。
@@ -487,7 +489,7 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 | <code>Super + Alt + P</code> | 当前输出截图 |
 | <code>Print</code> | 全部输出截图 |
 
-Hyprland、niri 和 Mango 共用 <code>screenshot</code> 脚本，按当前会话自动选择截图后端。截图流程参考 [HyDE](https://github.com/HyDE-Project/HyDE/blob/master/Configs/.local/lib/hyde/screenshot.sh)：先复制原图到剪贴板，再打开 Satty 标注。Hyprland 选区时也可以单击窗口完成截图；点击时任一方向移动不超过 5 个逻辑像素仍保留窗口选择，超过后才开始框选。
+Hyprland、niri、Mango 和 Umbriel 共用 <code>screenshot</code> 脚本，按当前会话自动选择截图后端。截图流程参考 [HyDE](https://github.com/HyDE-Project/HyDE/blob/master/Configs/.local/lib/hyde/screenshot.sh)：先复制原图到剪贴板，再打开 Satty 标注。Hyprland 选区时也可以单击窗口完成截图；点击时任一方向移动不超过 5 个逻辑像素仍保留窗口选择，超过后才开始框选。
 
 在 Satty 中，<code>Enter</code> / <code>Ctrl + C</code> 复制编辑结果并退出，<code>Ctrl + S</code> 保存到 XDG 图片目录的 <code>Screenshots</code> 子目录并退出，保存后显示通知。仅复制不会自动写入文件；直接关闭编辑器时，剪贴板仍保留原图。
 
@@ -552,7 +554,7 @@ Hyprland、niri 和 Mango 共用 <code>screenshot</code> 脚本，按当前会�
 
 使用锁定的 nixpkgs 中的 Mango 0.18.2，无需额外 Flake 输入。在 Noctalia Greeter 选择 **Mango** 登录。Mango 导入 Wayland/IPC 环境并启动自带的 <code>mango-session.target</code>，带起 Noctalia、Fcitx5、认证代理和桌面门户；退出时清理图形会话。配置语法可参考 [Mango 官方文档](https://mangowm.github.io/docs/)。
 
-Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、<code>mango</code> 桌面模板，以及 <code>gtk3</code>、<code>gtk4</code>、<code>kitty</code>、<code>qt</code>、<code>kcolorscheme</code>、<code>btop</code> 应用模板默认开启，仅选择当前安装的应用和桌面。<code>noctalia-templates.nix</code> 仅提供默认值，Noctalia 界面保存的设置优先，不会在启动、重建或设置变化时自动恢复开关。Mango 显式设置 <code>auto_reload_config=1</code>，读取可写的 <code>~/.config/mango/noctalia.conf</code>，主题更新会自动重载，无需 Noctalia 修改受管理的主配置。模板机制见 [Noctalia 官方 Mango 文档](https://docs.noctalia.dev/noctalia/templates/official/mango/)。
+Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、<code>mango</code>、<code>umbriel</code> 桌面模板，以及 <code>gtk3</code>、<code>gtk4</code>、<code>kitty</code>、<code>qt</code>、<code>kcolorscheme</code>、<code>btop</code> 应用模板默认开启，仅选择当前安装的应用和桌面。<code>noctalia-templates.nix</code> 仅提供默认值，Noctalia 界面保存的设置优先，不会在启动、重建或设置变化时自动恢复开关。Mango 显式设置 <code>auto_reload_config=1</code>，读取可写的 <code>~/.config/mango/noctalia.conf</code>，主题更新会自动重载，无需 Noctalia 修改受管理的主配置。模板机制见 [Noctalia 官方 Mango 文档](https://docs.noctalia.dev/noctalia/templates/official/mango/)。
 
 默认所有标签使用半屏宽滚动布局，延续 niri 的 1/3、1/2、2/3 预设列宽，并加入整屏列宽。每个标签分别保留布局，<code>Super + Space</code> 在滚动、主从、居中主从、单窗标签页、网格与螺旋布局间轮换。外观沿用 10px 圆角、2px 边框、5/10px 间距、Kitty/Dolphin 透明效果及 Noctalia 动态配色。
 
@@ -590,12 +592,53 @@ Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、
 
 显示器默认首选模式、2 倍缩放。使用 <code>wlr-randr</code> 查询或临时调整输出；持久设置写入可写的 <code>~/.config/mango/monitors.conf</code>，例如 <code>monitor_rule=name:^DP-2$,scale:1.5</code>，随后重载。该文件先于默认规则读取，优先匹配；nwg-displays 继续用于 Hyprland/niri。
 
+### Umbriel 快捷键与特性
+
+使用锁定的 nixpkgs 中的 Umbriel 1.1.0（以及配套的 <code>xdg-desktop-portal-umbriel</code>），无需额外 Flake 输入。在 Noctalia Greeter 选择 **Umbriel** 登录。Umbriel 通过自带的 <code>umbriel.service</code> 与 <code>umbriel-session.target</code> 管理 <code>graphical-session.target</code>，自动拉起 Noctalia、Fcitx5、认证代理和桌面门户，并支持 TOML 配置热重载。
+
+Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.toml</code> 将 <code>noctalia.toml</code> 置于 <code>[include.optional]</code> 末尾且不在主配置中硬编码颜色表，Noctalia 的应用钩子可直接识别并保持受管理主配置只读；撤销钩子仅清空可写的 <code>~/.config/umbriel/noctalia.toml</code>。外观沿用 10px 圆角、2px 边框、4 次模糊、Kitty/Dolphin 透明玻璃效果、Noctalia 透明栏去模糊规则，并仅在 <code>stacking</code> 布局中自动显示服务端标题栏。
+
+常规操作保持与 Hyprland / niri 统一的按键习惯，并补充 Umbriel 原生特性（四布局切换、双总览、标签组、命名暂存区、窗口内全屏、浮动最小化、原生缩放、动态投屏 / 着色器特效 / 堆叠贴靠子模式）：
+
+| 快捷键 | 动作 |
+| --- | --- |
+| <code>Super + T/E/C/B</code>、<code>Super + A/V</code> | Kitty/Dolphin/VS Code/Firefox、启动器/剪贴板；<code>Super + Shift + T</code> 直接以浮动打开终端；<code>Super + Shift + D</code> 打开 Umbriel 显示器设置面板 |
+| <code>Super + Q</code> / <code>Alt + F4</code>、<code>Super + Alt + F4</code> | 关闭窗口 / 强制终止客户端 |
+| <code>Super + W</code>、<code>Super + Shift + V</code>、<code>Super + Ctrl + W</code> | 切换浮动 / 在浮动与平铺间切换焦点 / 切换窗口置顶 |
+| <code>Super + F</code>、<code>Super + M</code>、<code>Super + Shift + F</code> / <code>Super + F11</code> | 最大化列或平铺块 / 最大化到可用边缘 / 全屏 |
+| <code>Super + Alt + F</code> | 窗口内全屏（Umbriel 特性：视频或浏览器全屏留在当前格内） |
+| <code>Super + N</code> / <code>Super + Shift + N</code>、<code>Super + Ctrl + D</code> | 最小化/恢复浮动窗口、切换显示桌面（Umbriel 特性） |
+| <code>Super + Alt + L</code>、<code>Super + Escape</code>、<code>Super + Shift + E</code> | Noctalia 锁屏 / 切换快捷键抑制 / 退出 Umbriel（带确认） |
+| <code>Alt + Tab</code>、<code>Super + Tab</code>、<code>Super + Alt + Tab</code> | Noctalia 窗口切换器 / 返回上次工作区 / 返回上次窗口 |
+| <code>Super + 方向键</code> 或 <code>H/J/K/L</code> | 方向焦点；<code>Super + Ctrl</code> 移动列或窗口；<code>Super + Shift + 方向键</code> 调整主/次尺寸 |
+| <code>Super + Shift + H/J/K/L</code>、<code>Super + Ctrl + Shift + 方向键/HJKL</code> | 切换显示器 / 将列移到对应显示器 |
+| <code>Super + 1…0</code> / 加 <code>Shift</code> | 切换动态工作区 1–10 / 移动列到工作区 |
+| <code>Super + PageUp/PageDown</code> 或 <code>I/U</code> | 相邻工作区；加 <code>Ctrl</code> 移动列；加 <code>Shift</code> 重排工作区；<code>Super + 滚轮</code> 同理 |
+| <code>Super + O</code>、<code>Super + Shift + O</code> | 工作区总览 / 全工作区窗口平铺展开总览（Spread Overview） |
+| <code>Super + \</code>、<code>Super + Shift + \</code> | 切换列标签组 / 隐藏或显示标签栏 |
+| <code>Super + Alt + Left/Right</code> / 加 <code>Shift</code> | 切换标签页 / 重排标签页顺序 |
+| <code>Super + [/]</code>、<code>Super + ,/.</code> | 向左或右并入/弹出列、从左或右拉入窗口 |
+| <code>Super + R</code> / 加 <code>Shift</code> / 加 <code>Ctrl</code>、<code>Super + -/=</code> / 加 <code>Shift</code> | 预设列宽正反循环 / 次轴预设循环、±10% 调整主/次轴尺寸 |
+| <code>Super + Home/End</code>、<code>Super + G</code> / <code>Ctrl + G</code>、<code>Super + 鼠标中键</code> | 首/末列（加 <code>Ctrl</code> 移动）、列居中 / 浮动窗居中、按住拖曳平移滚动条带 |
+| <code>Super + Space</code>、<code>Super + Alt + Space</code>、<code>Super + Alt + S/D/M/K</code> | 循环切换 / 打开 Umbriel Companion 布局面板 / 直达滚动、Dwindle、主从、堆叠布局（按工作区生效） |
+| <code>Super + Alt + J</code>、<code>Super + Ctrl + =/-</code> | 切换 Dwindle 分割方向 / 增减 Master 主窗数量 |
+| <code>Super + S</code> / 加 <code>Shift</code> / 加 <code>Ctrl</code>、<code>Super + `</code> | 显隐通用暂存区 / 移入或移出 / 单窗轮换；反引号唤出自动启动的 Kitty 暂存终端 |
+| <code>Super + Alt + =/-/0</code>、<code>Super + Alt + 滚轮</code> | 指针跟随屏幕放大 / 缩小 / 重置（与 Hyprland 习惯一致） |
+| <code>Super + Y</code>（<code>screencast</code> 子模式） | 动态切换投屏目标：<code>W</code> 窗口 / <code>O</code> 显示器 / <code>F</code> 跟随窗口 / <code>M</code> 跟随显示器 / <code>S</code> 停止跟随 / <code>C</code> 暂停 |
+| <code>Super + X</code>（<code>effects</code> 子模式） | 实时 GLSL 特效：<code>B</code> 边框池 / <code>C</code> 光标池 / <code>W</code> 窗口扫描线 / <code>S</code> 屏幕暗角（加 <code>Shift</code> 开关，加 <code>Ctrl</code> 重置） |
+| <code>Super + Z</code>（<code>arrange</code> 子模式） | 堆叠区贴靠（方向/<code>HJKL</code> 半屏、<code>1..4</code> 四分屏、<code>0/C</code> 清除）、临时排布（<code>S/D/M</code>）、跨屏工作区（<code>N/P/X/R</code>）及显示器面板/排列（<code>O/A</code>） |
+| <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>、<code>Super + Shift + P</code> | 共用 <code>screenshot</code> 脚本截图（选区兼选窗 / 冻结选区 / 当前屏 / 全屏）与取色 |
+| <code>Super + /</code>、<code>Super + Shift + /</code>、<code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> 中英双语分组快捷键面板 / Umbriel 内置速查表 / 手动重载配置 |
+
+内置着色器池由 <code>home/umbriel.nix</code> 生成至 <code>~/.config/umbriel/effects.toml</code>，默认不全局启用任何特效以保持零空闲 GPU 开销和直出扫描（direct scanout），仅在通过 <code>Super + X</code> 触发时按需启用。<code>Super + 鼠标左/右键</code> 拖动与缩放以及平铺边缘拖动缩放均由 Umbriel 原生提供；三指滑动用于切换工作区或滚动条带，四指上/下滑分别打开工作区总览与窗口展开总览。显示器配置由 Noctalia 的 [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays)（<code>prponkshe/umbriel-displays</code>）插件图形化管理并持久化写入 <code>~/.config/umbriel/outputs.toml</code>（支持分辨率、刷新率、缩放、拖拽排列、HDR/VRR 与防黑屏守护），也可临时使用 <code>wlr-randr</code>。
+
 ### 运行时生成的配置
 
-- Noctalia 写入 <code>~/.config/niri/noctalia.kdl</code> 和 <code>~/.config/mango/noctalia.conf</code>。
+- Noctalia 写入 <code>~/.config/niri/noctalia.kdl</code>、<code>~/.config/mango/noctalia.conf</code> 和 <code>~/.config/umbriel/noctalia.toml</code>。
 - nwg-displays 写入 <code>~/.config/niri/monitor.kdl</code>，以及 Hyprland 的 monitor/workspace Lua 模块。
 - Home Manager 首次激活时会创建 niri 的两个可写 include 文件，但主 <code>config.kdl</code> 仍由声明式配置管理。
 - Mango 首次激活时创建可写的 <code>noctalia.conf</code> 和 <code>monitors.conf</code>，主 <code>config.conf</code> 由 Home Manager 管理。
+- Umbriel 首次激活时创建可写的 <code>noctalia.toml</code> 和 <code>outputs.toml</code>，主 <code>config.toml</code> 与 <code>effects.toml</code> 由 Home Manager 管理。
 - 雾凇拼音通过 nixpkgs 的 `rime-ice` 数据包接入 `fcitx5-rime`；用户词库与编译产物保存在用户目录。
 - sops-nix 运行时使用主机 SSH Ed25519 密钥作为 Age 密钥来源；<code>.sops.yaml</code> 为 <code>secrets/*.yaml</code> 声明 GPG 与 Age 接收者，但仓库当前没有具体 secret 文件。
 - <code>/var/lib/sbctl</code> 保存本机 Secure Boot 私钥，必须纳入安全离线备份，但不能提交到仓库。

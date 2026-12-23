@@ -36,6 +36,7 @@ let
         "niri"
         "hyprland"
         "mango"
+        "umbriel"
       ]
     }
   '';

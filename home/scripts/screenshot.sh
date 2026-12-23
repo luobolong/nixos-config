@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Shared screenshot workflow for Hyprland, niri, and Mango.
+# Shared screenshot workflow for Hyprland, niri, Mango, and Umbriel.
 # Capture/copy/annotate workflow inspired by HyDE's screenshot.sh:
 # https://github.com/HyDE-Project/HyDE/blob/master/Configs/.local/lib/hyde/screenshot.sh
 usage() {
@@ -7,10 +7,10 @@ usage() {
 Usage: screenshot [area|window|output|screen] [true|false] [options]
        screenshot [s|sf|m|p] [options]
 
-Automatically selects the backend for the current Hyprland, niri, or Mango session.
+Automatically selects the backend for the current Hyprland, niri, Mango, or Umbriel session.
 
-  area, s    Select a region (or click a window in Hyprland/Mango)
-  window     Pick a window (niri/Mango); select a window or region (Hyprland)
+  area, s    Select a region (or click a window in Hyprland/Mango/Umbriel)
+  window     Pick a window (niri/Mango/Umbriel); select a window or region (Hyprland)
   sf         Freeze the screen, then select a region
   output, m  Capture the focused monitor
   screen, p  Capture all monitors
@@ -136,6 +136,53 @@ if [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]]; then
     output)
       output="$(mmsg get all-monitors | jq -er '.monitors[] | select(.active) | .name')" \
         || report_error "Could not query the focused Mango monitor."
+      grim -o "$output" "$raw_file"
+      ;;
+    screen)
+      grim "$raw_file"
+      ;;
+  esac
+elif [[ -n "${UMBRIEL_SOCKET:-}" ]]; then
+  case "$target" in
+    area|window)
+      outputs="$(umbriel outputs --json | jq -ce 'arrays')" \
+        || report_error "Could not query Umbriel outputs."
+      # Scrolling windows can extend beyond their output. Offer only the
+      # visible intersection, excluding hidden tabs and minimized windows.
+      rectangles="$(umbriel windows --json | jq -r --argjson outputs "$outputs" '
+        .[]
+        | select(.visible and (.minimized | not) and (.tab_hidden | not))
+        | . as $win
+        | ($outputs[] | select(.enabled and .name == $win.output)) as $output
+        | ([.x, $output.position.x] | max) as $x
+        | ([.y, $output.position.y] | max) as $y
+        | ([.x + .w, $output.position.x + $output.logical_size.width] | min) - $x as $width
+        | ([.y + .h, $output.position.y + $output.logical_size.height] | min) - $y as $height
+        | select($width > 0 and $height > 0)
+        | "\($x),\($y) \($width)x\($height)"
+      ')" || report_error "Could not query Umbriel windows."
+      selection_args=()
+      if [[ "$target" == window ]]; then
+        [[ -n "$rectangles" ]] || exit 0
+        selection_args+=(-r)
+      fi
+      if [[ "$freeze" == true ]]; then
+        wayfreeze --hide-cursor &
+        freeze_pid=$!
+        sleep 0.1
+        kill -0 "$freeze_pid" 2>/dev/null || report_error "Could not freeze the screen."
+      fi
+      if [[ -n "$rectangles" ]]; then
+        geometry="$(slurp "${selection_args[@]}" <<< "$rectangles")" || exit 0
+      else
+        geometry="$(slurp)" || exit 0
+      fi
+      [[ -n "$geometry" ]] || exit 0
+      grim -g "$geometry" "$raw_file"
+      ;;
+    output)
+      output="$(umbriel outputs --json | jq -er '.[] | select(.enabled and .focused) | .name')" \
+        || report_error "Could not query the focused Umbriel output."
       grim -o "$output" "$raw_file"
       ;;
     screen)

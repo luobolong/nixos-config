@@ -68,6 +68,7 @@ let
       niri
       satty
       screenshotSlurp
+      umbriel
       wayfreeze
       wl-clipboard
       xdg-user-dirs
@@ -87,6 +88,7 @@ in
   imports = [
     ./zsh.nix
     ./mango.nix
+    ./umbriel.nix
     ./noctalia-templates.nix
     ./noctalia-app-themes.nix
   ];
@@ -311,6 +313,7 @@ in
       settings = {
         Hyprland = [ "kitty.desktop" ];
         niri = [ "kitty.desktop" ];
+        umbriel = [ "kitty.desktop" ];
         default = [ "kitty.desktop" ];
       };
     };
@@ -519,8 +522,9 @@ in
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
-    # Keep the bar transparent while giving capsules a subtle fill; their
-    # outline and hover feedback remain visible.
+    # Keep the bar transparent and unblurred while giving capsules a subtle fill;
+    # their outline and hover feedback remain visible, and attached dropdown panels
+    # still publish their own ext-background-effect blur regions.
     settings.bar = {
       order = [ "default" ];
       default = {
@@ -534,6 +538,7 @@ in
         capsule_radius = 80;
         capsule_thickness = 1.0;
         color = "#FFFFFF";
+        compositor_blur = false;
         enabled = true;
         hover_highlight = true;
         panel_overlap = 12;
@@ -546,6 +551,7 @@ in
           "launcher"
           "settings"
           "workspaces"
+          "umbriel_companion"
           "active_window"
         ];
         center = [ "clock" ];
@@ -564,11 +570,15 @@ in
     };
     settings.plugins.enabled = [
       "noctalia/mpvpaper"
+      "noctalia/umbriel-companion"
       "h465855hgg/lyrics"
       "kenn/keybind-cheatsheet"
+      "prponkshe/umbriel-displays"
+      "soul/umbriel-keybinds"
     ];
     settings.widget.mpvpaper.type = "noctalia/mpvpaper:mpvpaper";
     settings.widget.lyrics.type = "h465855hgg/lyrics:lyrics";
+    settings.widget.umbriel_companion.type = "noctalia/umbriel-companion:bar";
   };
 
   # Dolphin delegates removable and secondary-drive mounts to UDisks2, which

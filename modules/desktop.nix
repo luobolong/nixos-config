@@ -28,6 +28,8 @@
   # itself. Install the shipped unit so graphical-session services follow it.
   systemd.packages = [ config.programs.mango.package ];
 
+  programs.umbriel.enable = true;
+
   programs.linuxqq-wayland-fix = {
     enable = true;
     qq = pkgs.qq.override {
