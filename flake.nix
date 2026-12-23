@@ -31,6 +31,11 @@
       url = "github:AstroNvim/template";
       flake = false;
     };
+
+    typedown = {
+      url = "github:DejavuMoe/TypeDown";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
