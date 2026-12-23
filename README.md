@@ -635,7 +635,7 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 | <code>Super + X</code>（<code>effects</code> 子模式） | 实时 GLSL 特效：<code>B</code> 边框池 / <code>C</code> 光标池 / <code>W</code> 窗口扫描线 / <code>S</code> 屏幕暗角（加 <code>Shift</code> 开关，加 <code>Ctrl</code> 重置） |
 | <code>Super + Z</code>（<code>arrange</code> 子模式） | 堆叠区贴靠（方向/<code>HJKL</code> 半屏、<code>1..4</code> 四分屏、<code>0/C</code> 清除）、临时排布（<code>S/D/M</code>）、跨屏工作区（<code>N/P/X/R</code>）及显示器面板/排列（<code>O/A</code>） |
 | <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>、<code>Super + Shift + P</code> | 共用 <code>screenshot</code> 脚本截图（选区兼选窗 / 冻结选区 / 当前屏 / 全屏）与取色 |
-| <code>Super + /</code>、<code>Super + Shift + /</code>、<code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> 中英双语分组快捷键面板 / Umbriel 内置速查表 / 手动重载配置 |
+| <code>Super + /</code> / <code>Super + Shift + /</code>、<code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> 中英双语分组快捷键面板 / 手动重载配置 |
 
 内置着色器池由 <code>home/umbriel.nix</code> 生成至 <code>~/.config/umbriel/effects.toml</code>，默认不全局启用任何特效以保持零空闲 GPU 开销和直出扫描（direct scanout），仅在通过 <code>Super + X</code> 触发时按需启用。<code>Super + 鼠标左/右键</code> 拖动与缩放以及平铺边缘拖动缩放均由 Umbriel 原生提供；三指滑动用于切换工作区或滚动条带，四指上/下滑分别打开工作区总览与窗口展开总览。显示器配置由 Noctalia 的 [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays)（<code>prponkshe/umbriel-displays</code>）插件图形化管理并持久化写入 <code>~/.config/umbriel/outputs.toml</code>（支持分辨率、刷新率、缩放、拖拽排列、HDR/VRR 与防黑屏守护），也可临时使用 <code>wlr-randr</code>。
 

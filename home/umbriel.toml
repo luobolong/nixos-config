@@ -284,7 +284,7 @@ blur_optimized = false
 "Mod+Shift+E" = { action = "session-quit", repeat = false } # 退出 Umbriel 会话 / Quit Umbriel session
 "Mod+Ctrl+Shift+R" = { action = "config-reload", repeat = false } # 重新加载 Umbriel 配置 / Reload Umbriel config
 "Mod+Slash" = { action = "spawn noctalia msg panel-toggle soul/umbriel-keybinds:panel", repeat = false } # 打开快捷键速查表 / Keybind cheatsheet
-"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false } # 打开 Umbriel 原生速查表 / Toggle built-in cheatsheet
+"Mod+Shift+Slash" = { action = "spawn noctalia msg panel-toggle soul/umbriel-keybinds:panel", repeat = false } # 打开快捷键速查表 / Keybind cheatsheet
 
 # 2. 焦点、移动、大小与显示器 / Focus, movement, sizing, and displays
 "Mod+Left" = "window-focus-left" # 切换焦点：向左 / Focus left
