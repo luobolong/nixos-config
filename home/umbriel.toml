@@ -181,6 +181,13 @@ match.is_focused = false
 opacity = 0.78
 blur = true
 
+# Floating windows (including stacking workspaces and pinned windows) sit over
+# other windows; blur live content behind them while tiled windows and overview
+# keep the cached wallpaper blur.
+[[window_rule]]
+match.is_floating = true
+blur_optimized = false
+
 # Utility and portal windows open floating.
 [[window_rule]]
 match.app_id = "^io[.]missioncenter[.]MissionCenter$"
@@ -290,23 +297,23 @@ blur_optimized = false
 "Mod+Shift+Slash" = { action = "spawn noctalia msg panel-toggle soul/umbriel-keybinds:panel", repeat = false } # 打开快捷键速查表 / Keybind cheatsheet
 
 # 2. 焦点、移动、大小与显示器 / Focus, movement, sizing, and displays
-"Mod+Left" = "window-focus-left" # 切换焦点：向左 / Focus left
-"Mod+Right" = "window-focus-right" # 切换焦点：向右 / Focus right
-"Mod+Up" = "window-focus-up" # 切换焦点：向上 / Focus up
-"Mod+Down" = "window-focus-down" # 切换焦点：向下 / Focus down
-"Mod+H" = "window-focus-left" # 切换焦点：向左 / Focus left
-"Mod+L" = "window-focus-right" # 切换焦点：向右 / Focus right
-"Mod+K" = "window-focus-up" # 切换焦点：向上 / Focus up
-"Mod+J" = "window-focus-down" # 切换焦点：向下 / Focus down
+"Mod+Left" = "spawn umbriel-smart-direction focus left" # 切换焦点：向左 / Focus left
+"Mod+Right" = "spawn umbriel-smart-direction focus right" # 切换焦点：向右 / Focus right
+"Mod+Up" = "spawn umbriel-smart-direction focus up" # 切换焦点：向上 / Focus up
+"Mod+Down" = "spawn umbriel-smart-direction focus down" # 切换焦点：向下 / Focus down
+"Mod+H" = "spawn umbriel-smart-direction focus left" # 切换焦点：向左 / Focus left
+"Mod+L" = "spawn umbriel-smart-direction focus right" # 切换焦点：向右 / Focus right
+"Mod+K" = "spawn umbriel-smart-direction focus up" # 切换焦点：向上 / Focus up
+"Mod+J" = "spawn umbriel-smart-direction focus down" # 切换焦点：向下 / Focus down
 
-"Mod+Ctrl+Left" = "column-move-left" # 向左移动窗口列 / Move column left
-"Mod+Ctrl+Right" = "column-move-right" # 向右移动窗口列 / Move column right
-"Mod+Ctrl+Up" = "window-move-up" # 向上移动窗口 / Move window up
-"Mod+Ctrl+Down" = "window-move-down" # 向下移动窗口 / Move window down
-"Mod+Ctrl+H" = "column-move-left" # 向左移动窗口列 / Move column left
-"Mod+Ctrl+L" = "column-move-right" # 向右移动窗口列 / Move column right
-"Mod+Ctrl+K" = "window-move-up" # 向上移动窗口 / Move window up
-"Mod+Ctrl+J" = "window-move-down" # 向下移动窗口 / Move window down
+"Mod+Ctrl+Left" = "spawn umbriel-smart-direction move left" # 向左移动窗口列或浮动窗口 / Move column or floating window left
+"Mod+Ctrl+Right" = "spawn umbriel-smart-direction move right" # 向右移动窗口列或浮动窗口 / Move column or floating window right
+"Mod+Ctrl+Up" = "spawn umbriel-smart-direction move up" # 向上移动窗口或浮动窗口 / Move window or floating window up
+"Mod+Ctrl+Down" = "spawn umbriel-smart-direction move down" # 向下移动窗口或浮动窗口 / Move window or floating window down
+"Mod+Ctrl+H" = "spawn umbriel-smart-direction move left" # 向左移动窗口列或浮动窗口 / Move column or floating window left
+"Mod+Ctrl+L" = "spawn umbriel-smart-direction move right" # 向右移动窗口列或浮动窗口 / Move column or floating window right
+"Mod+Ctrl+K" = "spawn umbriel-smart-direction move up" # 向上移动窗口或浮动窗口 / Move window or floating window up
+"Mod+Ctrl+J" = "spawn umbriel-smart-direction move down" # 向下移动窗口或浮动窗口 / Move window or floating window down
 
 # Shift+方向键同时支持平铺块与浮动窗口缩放（对齐 Hyprland/Mango）。
 "Mod+Shift+Left" = "window-modify-primary-extent -0.05" # 缩小宽度 / Narrower

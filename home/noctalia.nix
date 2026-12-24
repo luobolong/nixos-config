@@ -99,6 +99,13 @@ in
         "${profiles}/wm-$XDG_CURRENT_DESKTOP.toml"
       ];
       bar = lib.mapAttrs (_: layout: commonBar // layout) layouts;
+      # Float panels instead of attaching them to the transparent bar, avoiding
+      # the hardcoded concave top corner flares on attached panels.
+      shell.panel = {
+        control_center_placement = "floating";
+        session_placement = "floating";
+        wallpaper_placement = "floating";
+      };
       plugins.enabled = [
         "noctalia/mpvpaper"
         "h465855hgg/lyrics"
@@ -110,6 +117,15 @@ in
         "jslandau/unified-taskbar"
         "samxu29/umbriel-scratchpad"
       ];
+      plugin_settings = {
+        "h465855hgg/lyrics" = {
+          selector_placement = "floating";
+          welcome_placement = "floating";
+        };
+        "noctalia/mpvpaper".picker_placement = "floating";
+        "noctalia/umbriel-companion".panel_placement = "floating";
+        "prponkshe/umbriel-displays".panel_placement = "floating";
+      };
       widget = {
         mpvpaper.type = "noctalia/mpvpaper:mpvpaper";
         lyrics.type = "h465855hgg/lyrics:lyrics";
