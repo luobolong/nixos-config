@@ -41,12 +41,6 @@
       url = "github:luobolong/turing-smart-screen-qt";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    typedown = {
-      url = "github:DejavuMoe/TypeDown";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
   };
 
   outputs =

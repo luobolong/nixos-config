@@ -49,14 +49,14 @@ Highlights:
 | Btrfs subvolumes | Disko creates <code>@root</code>, <code>@nix</code>, <code>@home</code>, and snapshot subvolumes | Mounts existing <code>@root</code>, <code>@nix</code>, and <code>@home</code> subvolumes |
 | Windows dual boot | Uses Windows ESP PARTUUID <code>991a77db-c316-4f75-b9df-bc05e179a798</code>; the ESP should be on another disk that Disko will not erase | Uses <code>084dbc6c-e077-48f9-b6d5-ccd76d8f1d42</code> for the Windows ESP on the same SSD |
 | Internal panel | No EDID override | Loads a corrected EDID in the initrd for the 2880×1800 panel 120 Hz mode |
-| Default Noctalia bar | Includes media and mpvpaper; all monitors use the default layout | Shows network, Bluetooth, and battery widgets; all monitors use the default layout |
+| Default Noctalia bar | All monitors use the layout for the current desktop session | Shows network, Bluetooth, and battery widgets; all monitors use the default layout |
 | Flake lock file | Contains the Disko input closure | Omits the Disko input closure |
 
 Inspect the exact committed branch delta with:
 
 ~~~bash
 git diff --stat master...laptop
-git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.nix
+git diff master...laptop -- flake.nix home/default.nix home/noctalia.nix hosts/nixos modules/core.nix
 ~~~
 
 ### Repository layout
@@ -89,6 +89,7 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── mango.conf                    # Mango appearance, tags, layouts, and bindings
 │   ├── umbriel.nix                   # Umbriel config, shader pools, stacking focus service, and includes
 │   ├── umbriel.toml                  # Umbriel appearance, layouts, scratchpads, submaps, and bindings
+│   ├── noctalia.nix                   # Session-specific bars, plugins, and widget settings
 │   ├── noctalia-templates.nix         # Desktop and application template defaults
 │   ├── noctalia-app-themes.nix        # GTK, Kitty, Qt/KDE consumers and first-login setup
 │   ├── templates/                    # First-login fallback palette
@@ -406,6 +407,20 @@ Development and maintenance tools include GCC, CMake, Make, pkg-config, Node.js,
 
 Installed font families cover Inter, Source Serif, Noto CJK/Emoji, Sarasa Gothic, Ioskeley Mono (Term Nerd Font), Cousine Nerd Font, and JetBrains Mono Nerd Font.
 
+### Noctalia bars
+
+<code>home/noctalia.nix</code> uses Noctalia's <code>[include]</code> and <code>$XDG_CURRENT_DESKTOP</code> to select one bar at login. Each bar has its own widget order. Widgets with the same ID share settings. <code>panel_overlap = -2</code> leaves two logical pixels between the bar and attached panels.
+
+| Session | Bar name | Start | Center |
+|---|---|---|---|
+| Umbriel | <code>umbriel</code> | Umbriel Companion, Settings, Wallpaper, Video Wallpaper, Active Window | Unified Taskbar, Umbriel Scratchpad |
+| niri | <code>niri</code> | Settings, Wallpaper, Video Wallpaper, Active Window | Unified Taskbar |
+| Hyprland, Mango | <code>hyprland</code>, <code>mango</code> | Settings, Wallpaper, Video Wallpaper, Active Window | Workspaces |
+
+All bars end with Tray, Volume, Notifications, Clock, and Session. The clock uses <code>{:%m/%d %H:%M}</code>. Bitwarden, Keybind Cheatsheet, Lyrics, Umbriel Displays, and Umbriel Keybinds are also enabled by default. Home Manager installs the <code>bw</code> CLI for Bitwarden. Sign in separately to use it.
+
+Settings saved in Noctalia take precedence. Use Reset on the relevant bar setting to restore the declared default. When upgrading, if <code>~/.local/state/noctalia/settings.toml</code> still has <code>[bar.default]</code> and no <code>[bar.umbriel]</code>, back up the file and rename that section to <code>[bar.umbriel]</code> to avoid a second bar.
+
 ### Noctalia application palettes
 
 <code>home/noctalia-app-themes.nix</code> connects GTK3/GTK4, Kitty, Qt, and KDE to Noctalia. Their templates are enabled by default and can be disabled in Noctalia. Existing fonts, sizes, Papirus icons, Kitty's 90% opacity, and Dolphin's compact layout are retained.
@@ -421,7 +436,7 @@ Activation seeds only missing Kitty, Qt, and KDE files with a Catppuccin Mocha f
 
 Hyprland, niri, and Mango use the Noctalia [Keybind Cheatsheet](https://noctalia.dev/plugins/community/keybind-cheatsheet) plugin, toggled with <code>Super + /</code>. Bilingual Chinese/English descriptions and categories live in each compositor configuration; search in either language (for example, “截图” or “screenshot”). The cheatsheet displays bindings; use <code>Super + A</code> to launch applications.
 
-<code>Super + A</code> runs <code>noctalia msg panel-toggle launcher</code> directly. The bar's launcher button uses its default action. The Hyprland package from nixpkgs includes a local [input focus patch](https://github.com/hyprwm/Hyprland/discussions/16959) to support Chinese input with Fcitx5/Rime in the launcher.
+<code>Super + A</code> runs <code>noctalia msg panel-toggle launcher</code> directly. The Hyprland package from nixpkgs includes a local [input focus patch](https://github.com/hyprwm/Hyprland/discussions/16959) to support Chinese input with Fcitx5/Rime in the launcher.
 
 After editing and reloading the compositor configuration, refresh the cheatsheet cache with:
 

@@ -49,14 +49,14 @@
 | Btrfs 子卷 | Disko 创建 <code>@root</code>、<code>@nix</code>、<code>@home</code> 及快照子卷 | 挂载已有 <code>@root</code>、<code>@nix</code>、<code>@home</code> |
 | Windows 双启动 | Windows ESP 使用 PARTUUID <code>991a77db-c316-4f75-b9df-bc05e179a798</code>，并应位于不会被 Disko 清除的另一块磁盘上 | 同一 SSD 上的 Windows ESP 使用 <code>084dbc6c-e077-48f9-b6d5-ccd76d8f1d42</code> |
 | 内置屏幕 | 无 EDID 覆盖 | 在 initrd 中加载校正 EDID，修复 2880×1800 面板的 120 Hz 模式 |
-| Noctalia 默认栏 | 包含媒体与 mpvpaper，所有显示器使用默认布局 | 默认栏显示网络、蓝牙和电池，所有显示器使用默认布局 |
+| Noctalia 默认栏 | 根据当前桌面会话选择布局，所有显示器共用该布局 | 默认栏显示网络、蓝牙和电池，所有显示器使用默认布局 |
 | Flake 锁文件 | 包含 Disko 输入闭包 | 移除 Disko 输入闭包 |
 
 可用以下命令核对两个已提交分支的实际差异：
 
 ~~~bash
 git diff --stat master...laptop
-git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.nix
+git diff master...laptop -- flake.nix home/default.nix home/noctalia.nix hosts/nixos modules/core.nix
 ~~~
 
 ### 仓库结构
@@ -89,6 +89,7 @@ git diff master...laptop -- flake.nix home/default.nix hosts/nixos modules/core.
 │   ├── mango.conf                    # Mango 外观、标签、布局与快捷键
 │   ├── umbriel.nix                   # Umbriel 配置、着色器池、堆叠聚焦服务与可写 include
 │   ├── umbriel.toml                  # Umbriel 外观、多布局、暂存区、子模式与快捷键
+│   ├── noctalia.nix                   # 按桌面会话选择的状态栏、插件和组件设置
 │   ├── noctalia-templates.nix         # 桌面和应用模板的默认设置
 │   ├── noctalia-app-themes.nix        # GTK、Kitty、Qt/KDE 主题消费端与首次初始化
 │   ├── templates/                    # 首次登录的回退配色
@@ -406,6 +407,20 @@ Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅�
 
 系统字体覆盖 Inter、Source Serif、Noto CJK/Emoji、Sarasa Gothic、Ioskeley Mono（Term Nerd Font）、Cousine Nerd Font 和 JetBrains Mono Nerd Font。
 
+### Noctalia 状态栏
+
+<code>home/noctalia.nix</code> 通过 Noctalia 的 <code>[include]</code> 和 <code>$XDG_CURRENT_DESKTOP</code> 在登录时选择一条栏。每条栏都有独立的组件顺序，同名组件共享设置。<code>panel_overlap = -2</code> 让附着面板与栏之间留出 2 个逻辑像素。
+
+| 会话 | 栏名 | 左侧 | 中间 |
+|---|---|---|---|
+| Umbriel | <code>umbriel</code> | Umbriel Companion、Settings、Wallpaper、Video Wallpaper、Active Window | Unified Taskbar、Umbriel Scratchpad |
+| niri | <code>niri</code> | Settings、Wallpaper、Video Wallpaper、Active Window | Unified Taskbar |
+| Hyprland、Mango | <code>hyprland</code>、<code>mango</code> | Settings、Wallpaper、Video Wallpaper、Active Window | Workspaces |
+
+右侧依次为 Tray、Volume、Notifications、Clock、Session，时钟格式为 <code>{:%m/%d %H:%M}</code>。另默认启用 Bitwarden、Keybind Cheatsheet、Lyrics、Umbriel Displays 和 Umbriel Keybinds。Home Manager 安装 Bitwarden 所需的 <code>bw</code>，账户需自行登录。
+
+Noctalia 界面保存的设置优先，使用对应栏的 Reset 可恢复声明式默认值。从旧版升级时，如果 <code>~/.local/state/noctalia/settings.toml</code> 仍有 <code>[bar.default]</code> 且尚无 <code>[bar.umbriel]</code>，先备份文件，再将旧节名改成 <code>[bar.umbriel]</code>，避免出现第二条栏。
+
 ### Noctalia 应用动态配色
 
 GTK3/GTK4、Kitty、Qt 与 KDE 配色由 <code>home/noctalia-app-themes.nix</code> 接入，相关模板默认开启，可在 Noctalia 中自行关闭。字体、字号、Papirus 图标、Kitty 90% 透明度及 Dolphin 的紧凑布局保持原有设置。
@@ -421,7 +436,7 @@ GTK3/GTK4、Kitty、Qt 与 KDE 配色由 <code>home/noctalia-app-themes.nix</cod
 
 Hyprland、niri 和 Mango 统一使用 Noctalia 的 [Keybind Cheatsheet](https://noctalia.dev/plugins/community/keybind-cheatsheet) 插件，按 <code>Super + /</code> 打开或关闭。快捷键说明和分类直接写在各自配置中，以中英双语显示，支持中文或英文搜索（例如“截图”或“screenshot”）。速查表用于查看绑定；应用启动使用 <code>Super + A</code>。
 
-<code>Super + A</code> 直接调用 <code>noctalia msg panel-toggle launcher</code>，栏上的启动器按钮使用默认动作。Hyprland 沿用 nixpkgs 的版本，并应用[输入焦点补丁](https://github.com/hyprwm/Hyprland/discussions/16959)，让 Fcitx5/Rime 能在启动器中输入中文。
+<code>Super + A</code> 直接调用 <code>noctalia msg panel-toggle launcher</code>。Hyprland 沿用 nixpkgs 的版本，并应用[输入焦点补丁](https://github.com/hyprwm/Hyprland/discussions/16959)，让 Fcitx5/Rime 能在启动器中输入中文。
 
 修改并重载桌面配置后，可运行以下命令刷新速查表缓存：
 
