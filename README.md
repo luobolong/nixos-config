@@ -414,7 +414,7 @@ Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅�
 
 ### Noctalia 状态栏
 
-<code>home/noctalia.nix</code> 通过 Noctalia 的 <code>[include]</code> 和 <code>$XDG_CURRENT_DESKTOP</code> 在登录时选择一条栏。每条栏都有独立的组件顺序，同名组件共享设置。<code>panel_overlap = -2</code> 让附着面板与栏之间留出 2 个逻辑像素。
+<code>home/noctalia.nix</code> 通过 Noctalia 的 <code>[include]</code> 和 <code>$XDG_CURRENT_DESKTOP</code> 在登录时选择一条栏。每条栏都有独立的组件顺序，同名组件共享设置。内置与插件面板（Control Center、Wallpaper、Session、Video Wallpaper、Umbriel Companion、Umbriel Displays、Lyrics）默认设为 <code>floating</code>，避免透明状态栏下附着面板出现顶部外扩弧角；<code>panel_overlap = -2</code> 仅在手动改回附着面板时生效。
 
 | 会话 | 栏名 | 左侧 | 中间 |
 |---|---|---|---|
@@ -618,7 +618,7 @@ Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、
 
 使用锁定的 nixpkgs 中的 Umbriel 1.1.0（以及配套的 <code>xdg-desktop-portal-umbriel</code>），无需额外 Flake 输入。在 Noctalia Greeter 选择 **Umbriel** 登录。Umbriel 通过自带的 <code>umbriel.service</code> 与 <code>umbriel-session.target</code> 管理 <code>graphical-session.target</code>，自动拉起 Noctalia、Fcitx5、认证代理和桌面门户，并支持 TOML 配置热重载。
 
-Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.toml</code> 将 <code>noctalia.toml</code> 置于 <code>[include.optional]</code> 末尾且不在主配置中硬编码颜色表，Noctalia 的应用钩子可直接识别并保持受管理主配置只读；撤销钩子仅清空可写的 <code>~/.config/umbriel/noctalia.toml</code>。外观沿用 10px 圆角、2px 边框、4 次模糊、Kitty/Dolphin 透明玻璃效果、Noctalia 透明栏去模糊规则，并仅在 <code>stacking</code> 布局中自动显示服务端标题栏（按钮保持圆形，不受 <code>Super + Shift + G</code> 归零圆角影响）；配套的 <code>umbriel-stacking-focus.service</code> 会在聚焦工作区处于 <code>stacking</code> 布局时自动将 <code>input.focus.follows_mouse</code> 切为 <code>"off"</code>（点击激活并置顶），切回平铺布局时恢复 <code>"sloppy"</code>；<code>Super + Shift + G</code>（<code>toggle-gaps</code>）重载后会自动恢复当前工作区的运行时布局。
+Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.toml</code> 将 <code>noctalia.toml</code> 置于 <code>[include.optional]</code> 末尾且不在主配置中硬编码颜色表，Noctalia 的应用钩子可直接识别并保持受管理主配置只读；撤销钩子仅清空可写的 <code>~/.config/umbriel/noctalia.toml</code>。外观沿用 10px 圆角、2px 边框、4 次模糊（浮动窗口启用实时底层模糊 <code>blur_optimized = false</code>，平铺窗口与总览保持壁纸缓存优化）、Kitty/Dolphin 透明玻璃效果、Noctalia 透明栏去模糊规则，并仅在 <code>stacking</code> 布局中自动显示服务端标题栏（按钮保持圆形，不受 <code>Super + Shift + G</code> 归零圆角影响）；配套的 <code>umbriel-stacking-focus.service</code> 会在聚焦工作区处于 <code>stacking</code> 布局时自动将 <code>input.focus.follows_mouse</code> 切为 <code>"off"</code>（点击激活并置顶），切回平铺布局时恢复 <code>"sloppy"</code>；<code>Super + Shift + G</code>（<code>toggle-gaps</code>）重载后会自动恢复当前工作区的运行时布局。
 
 常用快捷键与 Hyprland 和 niri 保持一致。Umbriel 还支持四种工作区布局、双总览、标签组、命名暂存区、窗口内全屏、浮动窗口最小化和屏幕缩放。
 
@@ -632,7 +632,7 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 | <code>Super + N</code> / <code>Super + Shift + N</code>、<code>Super + Ctrl + D</code> | 最小化/恢复浮动窗口、切换显示桌面（Umbriel 特性） |
 | <code>Super + Alt + L</code>、<code>Super + Shift + E</code> | Noctalia 锁屏 / 退出 Umbriel（带确认） |
 | <code>Alt + Tab</code>、<code>Super + Tab</code>、<code>Super + Alt + Tab</code> | Noctalia 窗口切换器 / 返回上次工作区 / 返回上次窗口 |
-| <code>Super + 方向键</code> 或 <code>H/J/K/L</code> | 方向焦点；<code>Super + Ctrl</code> 移动列或窗口；<code>Super + Shift + 方向键</code> 调整主/次尺寸 |
+| <code>Super + 方向键</code> 或 <code>H/J/K/L</code> | 方向焦点（兼容浮动窗口）；<code>Super + Ctrl</code> 移动平铺列/窗口或按 50px 步进移动浮动窗口；<code>Super + Shift + 方向键</code> 调整主/次尺寸 |
 | <code>Super + Shift + H/J/K/L</code>、<code>Super + Ctrl + Shift + 方向键/HJKL</code> | 切换显示器 / 将列移到对应显示器 |
 | <code>Super + 1…0</code> / 加 <code>Shift</code> | 切换动态工作区 1–10 / 移动列到工作区 |
 | <code>Super + PageUp/PageDown</code> 或 <code>I/U</code> | 相邻工作区；加 <code>Ctrl</code> 移动列；加 <code>Shift</code> 重排工作区；<code>Super + 滚轮</code> 同理 |

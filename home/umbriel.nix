@@ -56,8 +56,18 @@ let
       exec python3 ${./scripts/umbriel-stacking-focus.py}
     '';
   };
+  smartDirection = pkgs.writeShellApplication {
+    name = "umbriel-smart-direction";
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.umbriel
+    ];
+    text = builtins.readFile ./scripts/umbriel-smart-direction.sh;
+  };
 in
 {
+  home.packages = [ smartDirection ];
+
   # Replace any existing copy directly so stale .hm-backup files cannot block
   # rebuilds while runtime includes stay writable.
   xdg.configFile."umbriel/config.toml" = {
