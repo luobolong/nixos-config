@@ -436,7 +436,7 @@ GTK3/GTK4、Kitty、Qt 与 KDE 配色由 <code>home/noctalia-app-themes.nix</cod
 
 Hyprland、niri 和 Mango 统一使用 Noctalia 的 [Keybind Cheatsheet](https://noctalia.dev/plugins/community/keybind-cheatsheet) 插件，按 <code>Super + /</code> 打开或关闭。快捷键说明和分类直接写在各自配置中，以中英双语显示，支持中文或英文搜索（例如“截图”或“screenshot”）。速查表用于查看绑定；应用启动使用 <code>Super + A</code>。
 
-<code>Super + A</code> 直接调用 <code>noctalia msg panel-toggle launcher</code>。Hyprland 沿用 nixpkgs 的版本，并应用[输入焦点补丁](https://github.com/hyprwm/Hyprland/discussions/16959)，让 Fcitx5/Rime 能在启动器中输入中文。
+<code>Super + A</code> 直接调用 <code>noctalia msg panel-toggle launcher</code>。
 
 修改并重载桌面配置后，可运行以下命令刷新速查表缓存：
 
