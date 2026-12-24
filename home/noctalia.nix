@@ -6,9 +6,10 @@ let
     border_width = 0.0;
     capsule = true;
     capsule_border = "outline_variant";
+    capsule_border_width = 0.5;
     capsule_foreground = "#FFFFFF";
     capsule_opacity = 0.3;
-    capsule_padding = 10.0;
+    capsule_padding = 7.0;
     capsule_radius = 80;
     capsule_thickness = 1.0;
     color = "#FFFFFF";
@@ -20,10 +21,11 @@ let
     margin_ends = 0;
     margin_edge = 5;
     margin_opposite_edge = 0;
-    padding = 10;
+    padding = 8;
     scale = 1.1;
     shadow = false;
     thickness = 26;
+    widget_spacing = 3;
     end = [
       "tray"
       "network"
@@ -156,6 +158,7 @@ in
         "prponkshe/umbriel-displays".panel_placement = "floating";
       };
       widget = {
+        active_window.max_length = 200;
         mpvpaper.type = "noctalia/mpvpaper:mpvpaper";
         lyrics.type = "h465855hgg/lyrics:lyrics";
         umbriel_companion.type = "noctalia/umbriel-companion:bar";
@@ -163,6 +166,7 @@ in
           type = "jslandau/unified-taskbar:taskbar";
           capsule = false;
           font_scale = 1.25;
+          max_width = 600;
           scale = 0.7;
           workspace_label_mode = "initial";
         };
@@ -174,6 +178,7 @@ in
           show_label = false;
           single_icon_per_app = true;
         };
+        network.show_label = false;
         clock.format = "{:%H:%M}";
         workspaces = {
           capsule_border_width = 0.5;
