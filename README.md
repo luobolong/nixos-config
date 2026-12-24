@@ -409,7 +409,7 @@ Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅�
 
 ### Noctalia 状态栏
 
-<code>home/noctalia.nix</code> 通过 Noctalia 的 <code>[include]</code> 和 <code>$XDG_CURRENT_DESKTOP</code> 在登录时选择一条栏。每条栏都有独立的组件顺序，同名组件共享设置。内置与插件面板（Control Center、Wallpaper、Session、Video Wallpaper、Umbriel Companion、Umbriel Displays、Lyrics）默认设为 <code>floating</code>，避免透明状态栏下附着面板出现顶部外扩弧角；<code>panel_overlap = -2</code> 仅在手动改回附着面板时生效。
+<code>home/noctalia.nix</code> 通过 Noctalia 的 <code>[include]</code> 和 <code>$XDG_CURRENT_DESKTOP</code> 在登录时选择一条栏。每条栏都有独立的组件顺序，同名组件共享设置。内置与插件面板（Control Center、Wallpaper、Session、Video Wallpaper、Umbriel Companion、Umbriel Displays、Lyrics）默认设为 <code>floating</code>，避免透明状态栏下附着面板出现顶部外扩弧角；Control Center 另设为 <code>control_center_position = "center"</code> 且保留 <code>open_near_click_control_center = true</code>，按 <code>Super + Shift + A</code> 居中浮动弹出，点击顶栏组件时仍在按钮下方就近弹出；<code>panel_overlap = -2</code> 仅在手动改回附着面板时生效。
 
 | 会话 | 栏名 | 左侧 | 中间 |
 |---|---|---|---|
@@ -473,7 +473,7 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 | <code>Super + Alt + 滚轮</code> | 以 0.25× 步长调整屏幕缩放 |
 | <code>Super + T/E/C/B/F</code> | 打开 Kitty / Dolphin / VS Code / Firefox |
 | <code>Ctrl + Shift + Escape</code> | 打开 Mission Center |
-| <code>Super + A/V</code> | 打开 Noctalia 启动器 / 剪贴板 |
+| <code>Super + A/V</code>、<code>Super + Shift + A</code> | 打开 Noctalia 启动器 / 剪贴板 / 控制中心（居中浮动） |
 | <code>Super + /</code> | 打开 Noctalia 快捷键速查表（支持中英文搜索） |
 
 窗口组标签使用 Noctalia 主题背景色，标题字号为 10，标签高度为 20。
@@ -564,7 +564,7 @@ Hyprland、niri、Mango 和 Umbriel 共用 <code>screenshot</code> 脚本，按�
 | <code>Super + Ctrl + F</code> | 把列扩展到剩余宽度 |
 | <code>Super + /</code> | 打开 Noctalia 快捷键速查表（支持中英文搜索） |
 
-应用启动和截图快捷键与 Hyprland 基本一致：<code>Super + T/E/C/B</code>、<code>Super + A/V</code>、<code>Ctrl + Shift + Escape</code> 以及同一组 <code>P</code>/<code>Print</code> 截图键。niri 另外配置了麦克风静音、Playerctl 播放控制和锁屏状态下可用的媒体/亮度键。
+应用启动和截图快捷键与 Hyprland 基本一致：<code>Super + T/E/C/B</code>、<code>Super + A/V</code>、<code>Super + Shift + A</code>、<code>Ctrl + Shift + Escape</code> 以及同一组 <code>P</code>/<code>Print</code> 截图键。niri 另外配置了麦克风静音、Playerctl 播放控制和锁屏状态下可用的媒体/亮度键。
 
 ### Mango 快捷键与布局
 
@@ -576,7 +576,7 @@ Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、
 
 | 快捷键 | 动作 |
 | --- | --- |
-| <code>Super + T/E/C/B</code>、<code>Super + A/V</code> | Kitty/Dolphin/VS Code/Firefox、启动器/剪贴板 |
+| <code>Super + T/E/C/B</code>、<code>Super + A/V</code>、<code>Super + Shift + A</code> | Kitty/Dolphin/VS Code/Firefox、启动器/剪贴板/控制中心 |
 | <code>Super + Q/W/M</code> | 关闭 / 浮动 / 最大化 |
 | <code>Super + Shift + F</code> / <code>Super + F11</code> | 全屏 |
 | <code>Super + Alt + L</code>、<code>Super + Shift + E</code> | Noctalia 锁屏 / 退出 Mango |
@@ -619,7 +619,7 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 
 | 快捷键 | 动作 |
 | --- | --- |
-| <code>Super + T/E/C/B</code>、<code>Super + A/V</code> | Kitty/Dolphin/VS Code/Firefox、启动器/剪贴板；<code>Super + Shift + T</code> 直接以浮动打开终端；<code>Super + Shift + D</code> 打开 Umbriel 显示器设置面板 |
+| <code>Super + T/E/C/B</code>、<code>Super + A/V</code>、<code>Super + Shift + A</code> | Kitty/Dolphin/VS Code/Firefox、启动器/剪贴板/控制中心；<code>Super + Shift + T</code> 直接以浮动打开终端；<code>Super + Shift + D</code> 打开 Umbriel 显示器设置面板 |
 | <code>Super + Q</code> / <code>Alt + F4</code>、<code>Super + Alt + F4</code> | 关闭窗口 / 强制终止客户端 |
 | <code>Super + W</code>、<code>Super + Shift + V</code>、<code>Super + Ctrl + W</code> | 切换浮动 / 在浮动与平铺间切换焦点 / 切换窗口置顶 |
 | <code>Super + F</code>、<code>Super + M</code>、<code>Super + Shift + F</code> / <code>Super + F11</code> | 最大化列或平铺块 / 最大化到可用边缘 / 全屏 |

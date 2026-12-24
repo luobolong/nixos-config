@@ -100,9 +100,13 @@ in
       ];
       bar = lib.mapAttrs (_: layout: commonBar // layout) layouts;
       # Float panels instead of attaching them to the transparent bar, avoiding
-      # the hardcoded concave top corner flares on attached panels.
+      # the hardcoded concave top corner flares on attached panels. Center
+      # Control Center when toggled by shortcut while keeping bar clicks near
+      # the clicked widget.
       shell.panel = {
         control_center_placement = "floating";
+        control_center_position = "center";
+        open_near_click_control_center = true;
         session_placement = "floating";
         wallpaper_placement = "floating";
       };

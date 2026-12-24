@@ -409,7 +409,7 @@ Installed font families cover Inter, Source Serif, Noto CJK/Emoji, Sarasa Gothic
 
 ### Noctalia bars
 
-<code>home/noctalia.nix</code> uses Noctalia's <code>[include]</code> and <code>$XDG_CURRENT_DESKTOP</code> to select one bar at login. Each bar has its own widget order. Widgets with the same ID share settings. Built-in and plugin panels (Control Center, Wallpaper, Session, Video Wallpaper, Umbriel Companion, Umbriel Displays, and Lyrics) default to <code>floating</code> to avoid concave corner flares against the transparent bar; <code>panel_overlap = -2</code> only applies if a panel is switched back to attached.
+<code>home/noctalia.nix</code> uses Noctalia's <code>[include]</code> and <code>$XDG_CURRENT_DESKTOP</code> to select one bar at login. Each bar has its own widget order. Widgets with the same ID share settings. Built-in and plugin panels (Control Center, Wallpaper, Session, Video Wallpaper, Umbriel Companion, Umbriel Displays, and Lyrics) default to <code>floating</code> to avoid concave corner flares against the transparent bar; Control Center sets <code>control_center_position = "center"</code> with <code>open_near_click_control_center = true</code> so <code>Super + Shift + A</code> opens it centered while bar widget clicks still open next to the clicked widget; <code>panel_overlap = -2</code> only applies if a panel is switched back to attached.
 
 | Session | Bar name | Start | Center |
 |---|---|---|---|
@@ -473,7 +473,7 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 | <code>Super + Alt + wheel</code> | Adjust zoom in 0.25× steps |
 | <code>Super + T/E/C/B/F</code> | Open Kitty / Dolphin / VS Code / Firefox |
 | <code>Ctrl + Shift + Escape</code> | Open Mission Center |
-| <code>Super + A/V</code> | Open the Noctalia launcher / clipboard |
+| <code>Super + A/V</code>, <code>Super + Shift + A</code> | Open the Noctalia launcher / clipboard / centered Control Center |
 | <code>Super + /</code> | Open the Noctalia keybind cheatsheet (Chinese/English search) |
 
 Window group tabs use Noctalia theme background colors, a title font size of 10, and a tab height of 20.
@@ -564,7 +564,7 @@ The smart directional helper first inspects the focused window. Floating move an
 | <code>Super + Ctrl + F</code> | Expand the column into remaining width |
 | <code>Super + /</code> | Open the Noctalia keybind cheatsheet (Chinese/English search) |
 
-Application and capture bindings largely match Hyprland: <code>Super + T/E/C/B</code>, <code>Super + A/V</code>, <code>Ctrl + Shift + Escape</code>, and the same <code>P</code>/<code>Print</code> capture family. niri additionally binds microphone mute, Playerctl playback controls, and media/brightness keys that remain available while locked.
+Application and capture bindings largely match Hyprland: <code>Super + T/E/C/B</code>, <code>Super + A/V</code>, <code>Super + Shift + A</code>, <code>Ctrl + Shift + Escape</code>, and the same <code>P</code>/<code>Print</code> capture family. niri additionally binds microphone mute, Playerctl playback controls, and media/brightness keys that remain available while locked.
 
 ### Mango bindings and layouts
 
@@ -576,7 +576,7 @@ Every tag starts with a half-width scroller layout. Width presets follow niri's 
 
 | Binding | Action |
 | --- | --- |
-| <code>Super + T/E/C/B</code>, <code>Super + A/V</code> | Kitty/Dolphin/VS Code/Firefox, launcher/clipboard |
+| <code>Super + T/E/C/B</code>, <code>Super + A/V</code>, <code>Super + Shift + A</code> | Kitty/Dolphin/VS Code/Firefox, launcher/clipboard/Control Center |
 | <code>Super + Q/W/M</code> | Close / float / maximize |
 | <code>Super + Shift + F</code> / <code>Super + F11</code> | Fullscreen |
 | <code>Super + Alt + L</code>, <code>Super + Shift + E</code> | Noctalia lock / quit Mango |
@@ -619,7 +619,7 @@ Common shortcuts match Hyprland and niri. Umbriel also supports per-workspace la
 
 | Binding | Action |
 | --- | --- |
-| <code>Super + T/E/C/B</code>, <code>Super + A/V</code> | Kitty/Dolphin/VS Code/Firefox, launcher/clipboard; <code>Super + Shift + T</code> launches a floating terminal; <code>Super + Shift + D</code> opens Umbriel Displays |
+| <code>Super + T/E/C/B</code>, <code>Super + A/V</code>, <code>Super + Shift + A</code> | Kitty/Dolphin/VS Code/Firefox, launcher/clipboard/Control Center; <code>Super + Shift + T</code> launches a floating terminal; <code>Super + Shift + D</code> opens Umbriel Displays |
 | <code>Super + Q</code> / <code>Alt + F4</code>, <code>Super + Alt + F4</code> | Close window / force-kill client |
 | <code>Super + W</code>, <code>Super + Shift + V</code>, <code>Super + Ctrl + W</code> | Toggle floating / switch focus between floating and tiled / toggle pin |
 | <code>Super + F</code>, <code>Super + M</code>, <code>Super + Shift + F</code> / <code>Super + F11</code> | Maximize column or tile / maximize to usable edges / fullscreen |
