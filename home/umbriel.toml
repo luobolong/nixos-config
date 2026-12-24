@@ -1,7 +1,7 @@
 # Umbriel 1.1.0 configuration.
 # Keybinding habits follow hyprland.lua and niri.kdl, extended with Umbriel-native
 # features (per-workspace layouts, spread overview, tab groups, named scratchpads,
-# native zoom, windowed fullscreen, and submaps for screencast, effects, and arrange).
+# native zoom, and windowed fullscreen).
 
 # ==============================================================================
 # Includes
@@ -284,7 +284,6 @@ blur_optimized = false
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher", repeat = false } # 打开窗口切换器 / Window switcher
 "Mod+Tab" = { action = "workspace-focus-last", repeat = false } # 切换到上次工作区 / Previous workspace
 "Mod+Alt+Tab" = { action = "window-focus-last", repeat = false } # 切换到上次聚焦窗口 / Focus previous window
-"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false } # 切换应用独占快捷键 / Toggle shortcut inhibition
 "Mod+Shift+E" = { action = "session-quit", repeat = false } # 退出 Umbriel 会话 / Quit Umbriel session
 "Mod+Ctrl+Shift+R" = { action = "config-reload", repeat = false } # 重新加载 Umbriel 配置 / Reload Umbriel config
 "Mod+Slash" = { action = "spawn noctalia msg panel-toggle soul/umbriel-keybinds:panel", repeat = false } # 打开快捷键速查表 / Keybind cheatsheet
@@ -442,72 +441,14 @@ blur_optimized = false
 "Mod+Alt+WheelUp" = "zoom-in" # 增加屏幕放大倍率 / Zoom in
 "Mod+Alt+WheelDown" = "zoom-out" # 降低屏幕放大倍率 / Zoom out
 
-# 9. Umbriel 专属子模式 / Umbriel-specific submaps
-# 9a. 动态投屏控制（Mod+Y） / Dynamic screencast control
-"Mod+Y" = { action = "submap screencast", repeat = false } # 进入动态投屏子模式 / Enter screencast submap
-"submap[screencast],W" = { action = "screencast-set-window", submap = "reset" } # 投屏：共享当前聚焦窗口 / Share focused window
-"submap[screencast],O" = { action = "screencast-set-output", submap = "reset" } # 投屏：共享当前显示器 / Share focused output
-"submap[screencast],F" = { action = "screencast-follow-window", submap = "reset" } # 投屏：动态跟随聚焦窗口 / Follow focused window
-"submap[screencast],M" = { action = "screencast-follow-output", submap = "reset" } # 投屏：动态跟随聚焦显示器 / Follow focused output
-"submap[screencast],S" = { action = "screencast-follow-stop", submap = "reset" } # 投屏：停止跟随并保持当前目标 / Stop following target
-"submap[screencast],C" = { action = "screencast-clear", submap = "reset" } # 投屏：暂停并清空当前投屏 / Pause and clear screencast
-"submap[screencast],Escape" = "submap reset" # 退出投屏子模式 / Exit screencast submap
-"submap[screencast],Return" = "submap reset" # 退出投屏子模式 / Exit screencast submap
-
-# 9b. 实时 GLSL 特效控制（Mod+X） / Live GLSL shader effects
-"Mod+X" = { action = "submap effects", repeat = false } # 进入着色器特效子模式 / Enter effects submap
-"submap[effects],B" = { action = "effect-border-cycle borders", repeat = false } # 轮换边框特效池（pulse/audio） / Cycle border effect pool
-"submap[effects],Shift+B" = { action = "effect-border-toggle", submap = "reset" } # 开关当前窗口边框特效 / Toggle border effect
-"submap[effects],Ctrl+B" = { action = "effect-border-reset", submap = "reset" } # 重置当前窗口边框特效 / Reset border effect
-"submap[effects],C" = { action = "effect-cursor-cycle cursors", repeat = false } # 轮换光标特效池（glow/trail/trail-path） / Cycle cursor effect pool
-"submap[effects],Shift+C" = { action = "effect-cursor-toggle", submap = "reset" } # 开关光标特效 / Toggle cursor effect
-"submap[effects],Ctrl+C" = { action = "effect-cursor-reset", submap = "reset" } # 重置光标特效 / Reset cursor effect
-"submap[effects],W" = { action = "effect-window-set scanlines", submap = "reset" } # 为当前窗口启用扫描线特效 / Enable window scanlines effect
-"submap[effects],Shift+W" = { action = "effect-window-toggle", submap = "reset" } # 开关当前窗口特效 / Toggle window effect
-"submap[effects],Ctrl+W" = { action = "effect-window-reset", submap = "reset" } # 重置当前窗口特效 / Reset window effect
-"submap[effects],S" = { action = "effect-screen-set vignette", submap = "reset" } # 为当前屏幕启用暗角特效 / Enable screen vignette effect
-"submap[effects],Shift+S" = { action = "effect-screen-toggle", submap = "reset" } # 开关当前屏幕特效 / Toggle screen effect
-"submap[effects],Ctrl+S" = { action = "effect-screen-reset", submap = "reset" } # 重置当前屏幕特效 / Reset screen effect
-"submap[effects],Escape" = "submap reset" # 退出特效子模式 / Exit effects submap
-"submap[effects],Return" = "submap reset" # 退出特效子模式 / Exit effects submap
-
-# 9c. 堆叠贴靠、临时排布、跨屏工作区与显示器管理（Mod+Z） / Stacking regions, arrange, and outputs
-"Mod+Z" = { action = "submap arrange", repeat = false } # 进入排布与显示器子模式 / Enter arrange submap
-"submap[arrange],Left" = { action = "window-set-region left", submap = "reset" } # 贴靠到左半屏 / Snap window to left half
-"submap[arrange],Right" = { action = "window-set-region right", submap = "reset" } # 贴靠到右半屏 / Snap window to right half
-"submap[arrange],Up" = { action = "window-set-region top", submap = "reset" } # 贴靠到上半屏 / Snap window to top half
-"submap[arrange],Down" = { action = "window-set-region bottom", submap = "reset" } # 贴靠到下半屏 / Snap window to bottom half
-"submap[arrange],H" = { action = "window-set-region left", submap = "reset" } # 贴靠到左半屏 / Snap window to left half
-"submap[arrange],L" = { action = "window-set-region right", submap = "reset" } # 贴靠到右半屏 / Snap window to right half
-"submap[arrange],K" = { action = "window-set-region top", submap = "reset" } # 贴靠到上半屏 / Snap window to top half
-"submap[arrange],J" = { action = "window-set-region bottom", submap = "reset" } # 贴靠到下半屏 / Snap window to bottom half
-"submap[arrange],1" = { action = "window-set-region top_left", submap = "reset" } # 贴靠到左上四分屏 / Snap window to top-left quarter
-"submap[arrange],2" = { action = "window-set-region top_right", submap = "reset" } # 贴靠到右上四分屏 / Snap window to top-right quarter
-"submap[arrange],3" = { action = "window-set-region bottom_left", submap = "reset" } # 贴靠到左下四分屏 / Snap window to bottom-left quarter
-"submap[arrange],4" = { action = "window-set-region bottom_right", submap = "reset" } # 贴靠到右下四分屏 / Snap window to bottom-right quarter
-"submap[arrange],0" = { action = "window-clear-region", submap = "reset" } # 清除贴靠并恢复原位置 / Clear snapped region
-"submap[arrange],C" = { action = "window-clear-region", submap = "reset" } # 清除贴靠并恢复原位置 / Clear snapped region
-"submap[arrange],S" = { action = "workspace-arrange scrolling", submap = "reset" } # 按滚动模板临时排布堆叠窗口 / Arrange stacking windows as scrolling
-"submap[arrange],D" = { action = "workspace-arrange dwindle", submap = "reset" } # 按 Dwindle 模板临时排布堆叠窗口 / Arrange stacking windows as dwindle
-"submap[arrange],M" = { action = "workspace-arrange master", submap = "reset" } # 按主从模板临时排布堆叠窗口 / Arrange stacking windows as master
-"submap[arrange],N" = { action = "workspace-move-to-output-next", submap = "reset" } # 将当前工作区移到下一个显示器 / Move workspace to next display
-"submap[arrange],P" = { action = "workspace-move-to-output-previous", submap = "reset" } # 将当前工作区移到上一个显示器 / Move workspace to previous display
-"submap[arrange],X" = { action = "workspace-swap-active-output-next", submap = "reset" } # 与下一个显示器交换当前工作区 / Swap active workspace with next display
-"submap[arrange],R" = { action = "workspace-return-home", submap = "reset" } # 将当前工作区归位到原显示器 / Return workspace to home display
-"submap[arrange],Shift+R" = { action = "workspace-return-home --all", submap = "reset" } # 将所有已移动工作区归位 / Return all workspaces to home displays
-"submap[arrange],O" = { action = "spawn noctalia msg panel-toggle prponkshe/umbriel-displays:panel", submap = "reset" } # 打开显示器设置面板 / Open display settings panel
-"submap[arrange],A" = { action = "spawn noctalia msg panel-toggle prponkshe/umbriel-displays:arrange", submap = "reset" } # 打开显示器排列面板 / Open display arrangement panel
-"submap[arrange],Escape" = "submap reset" # 退出排布子模式 / Exit arrange submap
-"submap[arrange],Return" = "submap reset" # 退出排布子模式 / Exit arrange submap
-
-# 10. 截图与取色 / Screenshots and colors
+# 9. 截图与取色 / Screenshots and colors
 "Mod+Shift+P" = { action = "spawn hyprpicker -a", repeat = false } # 拾取屏幕颜色 / Color picker
 "Mod+P" = { action = "spawn screenshot area", repeat = false } # 截图：选取区域或窗口 / Screenshot region or window
 "Mod+Ctrl+P" = { action = "spawn screenshot area true", repeat = false } # 截图：冻结画面后选取区域或窗口 / Screenshot frozen region or window
 "Mod+Alt+P" = { action = "spawn screenshot output", repeat = false } # 截图：当前显示器 / Screenshot current display
 "Print" = { action = "spawn screenshot screen", repeat = false } # 截图：所有显示器 / Screenshot all displays
 
-# 11. 媒体与亮度 / Media and brightness
+# 10. 媒体与亮度 / Media and brightness
 "XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ -l 1.0", allow_when_locked = true } # 音量增加 5%（最高 100%） / Volume up 5% (max 100%)
 "XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", allow_when_locked = true } # 音量降低 5% / Volume down 5%
 "XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true, repeat = false } # 切换扬声器静音 / Toggle speaker mute
