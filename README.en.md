@@ -441,7 +441,7 @@ Activation seeds only missing Kitty, Qt, and KDE files with a Catppuccin Mocha f
 
 Hyprland, niri, and Mango use the Noctalia [Keybind Cheatsheet](https://noctalia.dev/plugins/community/keybind-cheatsheet) plugin, toggled with <code>Super + /</code>. Bilingual Chinese/English descriptions and categories live in each compositor configuration; search in either language (for example, “截图” or “screenshot”). The cheatsheet displays bindings; use <code>Super + A</code> to launch applications.
 
-<code>Super + A</code> runs <code>noctalia msg panel-toggle launcher</code> directly. The Hyprland package from nixpkgs includes a local [input focus patch](https://github.com/hyprwm/Hyprland/discussions/16959) to support Chinese input with Fcitx5/Rime in the launcher.
+<code>Super + A</code> runs <code>noctalia msg panel-toggle launcher</code> directly.
 
 After editing and reloading the compositor configuration, refresh the cheatsheet cache with:
 

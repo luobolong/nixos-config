@@ -8,11 +8,6 @@
   programs.hyprland = {
     enable = true;
     withUWSM = true;
-    # Keep text-input focus in sync with keyboard focus on layer surfaces.
-    # https://github.com/hyprwm/Hyprland/discussions/16959
-    package = pkgs.hyprland.overrideAttrs (oldAttrs: {
-      patches = (oldAttrs.patches or [ ]) ++ [ ./patches/hyprland-fix-layer-text-input-focus.patch ];
-    });
   };
   # Install Hyprlock and its PAM service directly. The programs.hyprlock module
   # also enables Hypridle automatically, which is intentionally not wanted.

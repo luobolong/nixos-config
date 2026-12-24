@@ -153,6 +153,7 @@ in
           group_capsule = false;
           icon_size = 14.0;
           show_label = false;
+          single_icon_per_app = true;
         };
         clock.format = "{:%H:%M}";
         workspaces = {
