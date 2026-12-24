@@ -409,7 +409,7 @@ Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅�
 
 ### Noctalia 状态栏
 
-<code>home/noctalia.nix</code> 通过 Noctalia 的 <code>[include]</code> 和 <code>$XDG_CURRENT_DESKTOP</code> 在登录时选择一条栏。每条栏都有独立的组件顺序，同名组件共享设置。内置与插件面板（Control Center、Wallpaper、Session、Video Wallpaper、Umbriel Companion、Umbriel Displays、Lyrics）默认设为 <code>floating</code>，避免透明状态栏下附着面板出现顶部外扩弧角；Control Center 另设为 <code>control_center_position = "center"</code> 且保留 <code>open_near_click_control_center = true</code>，按 <code>Super + Shift + A</code> 居中浮动弹出，点击顶栏组件时仍在按钮下方就近弹出；<code>panel_overlap = -2</code> 仅在手动改回附着面板时生效。
+<code>home/noctalia.nix</code> 通过 Noctalia 的 <code>[include]</code> 和 <code>$XDG_CURRENT_DESKTOP</code> 在登录时选择一条栏。每条栏都有独立的组件顺序，同名组件共享设置。内置与插件面板（Control Center、Wallpaper、Session、Video Wallpaper、Umbriel Companion、Umbriel Displays、Lyrics）默认设为 <code>floating</code>，避免透明状态栏下附着面板出现顶部外扩弧角；Control Center 保持 <code>control_center_position = "auto"</code> 并启用 <code>open_near_click_control_center = true</code>（同时为 Wallpaper 和 Video Wallpaper 开启就近弹出），使点击顶栏组件时在按钮下方就近弹出，而 <code>Super + Shift + A</code> 通过 <code>noctalia-control-center-centered</code> 居中浮动弹出；<code>panel_overlap = -2</code> 仅在手动改回附着面板时生效。
 
 | 会话 | 栏名 | 左侧 | 中间 |
 |---|---|---|---|

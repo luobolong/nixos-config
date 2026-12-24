@@ -489,7 +489,7 @@ hl.bind(
 )
 hl.bind(
   mainMod .. " + SHIFT + A",
-  hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"),
+  hl.dsp.exec_cmd("noctalia-control-center-centered"),
   { description = "打开控制中心 / Control Center" }
 )
 hl.bind(
