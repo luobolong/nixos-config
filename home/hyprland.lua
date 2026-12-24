@@ -488,6 +488,11 @@ hl.bind(
   { description = "打开应用启动器 / Application launcher" }
 )
 hl.bind(
+  mainMod .. " + SHIFT + A",
+  hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"),
+  { description = "打开控制中心 / Control Center" }
+)
+hl.bind(
   mainMod .. " + V",
   hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"),
   { description = "打开剪贴板历史 / Clipboard history" }

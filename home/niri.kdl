@@ -211,6 +211,9 @@ binds {
     Mod+A repeat=false hotkey-overlay-title="打开应用启动器 / Application launcher" {
         spawn "noctalia" "msg" "panel-toggle" "launcher";
     }
+    Mod+Shift+A repeat=false hotkey-overlay-title="打开控制中心 / Control Center" {
+        spawn "noctalia" "msg" "panel-toggle" "control-center";
+    }
     Mod+V repeat=false hotkey-overlay-title="打开剪贴板历史 / Clipboard history" {
         spawn "noctalia" "msg" "panel-toggle" "clipboard";
     }
