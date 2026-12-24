@@ -101,6 +101,7 @@ in
     ./zsh.nix
     ./mango.nix
     ./umbriel.nix
+    ./noctalia.nix
     ./noctalia-templates.nix
     ./noctalia-app-themes.nix
   ];
@@ -121,7 +122,6 @@ in
       # Desktop applications
       vscode
       antigravity-hub
-      extraPackages.typedown
       intellij-idea
       datagrip
       goland
@@ -532,73 +532,6 @@ in
   xdg.configFile."niri/config.kdl" = {
     source = ./niri.kdl;
     force = true;
-  };
-
-  programs.noctalia = {
-    enable = true;
-    systemd.enable = true;
-    # Keep the bar transparent and unblurred while giving capsules a subtle fill;
-    # their outline and hover feedback remain visible, and attached dropdown panels
-    # still publish their own ext-background-effect blur regions.
-    settings.bar = {
-      order = [ "default" ];
-      default = {
-        background_opacity = 0.0;
-        border_width = 0.0;
-        capsule = true;
-        capsule_border = "outline_variant";
-        capsule_foreground = "#FFFFFF";
-        capsule_opacity = 0.3;
-        capsule_padding = 10.0;
-        capsule_radius = 80;
-        capsule_thickness = 1.0;
-        color = "#FFFFFF";
-        compositor_blur = false;
-        enabled = true;
-        hover_highlight = true;
-        panel_overlap = 3;
-        font_family = "JetBrainsMono Nerd Font";
-        font_scale = 0.9;
-        margin_ends = 0;
-        margin_edge = 5;
-        margin_opposite_edge = 0;
-        padding = 10;
-        scale = 1.1;
-        shadow = false;
-        start = [
-          "launcher"
-          "settings"
-          "workspaces"
-          "umbriel_companion"
-          "active_window"
-        ];
-        center = [ "clock" ];
-        end = [
-          "media"
-          "lyrics"
-          "tray"
-          "wallpaper"
-          "network"
-          "bluetooth"
-          "volume"
-          "battery"
-          "notifications"
-          "session"
-        ];
-        thickness = 26;
-      };
-    };
-    settings.plugins.enabled = [
-      "noctalia/mpvpaper"
-      "noctalia/umbriel-companion"
-      "h465855hgg/lyrics"
-      "kenn/keybind-cheatsheet"
-      "prponkshe/umbriel-displays"
-      "soul/umbriel-keybinds"
-    ];
-    settings.widget.mpvpaper.type = "noctalia/mpvpaper:mpvpaper";
-    settings.widget.lyrics.type = "h465855hgg/lyrics:lyrics";
-    settings.widget.umbriel_companion.type = "noctalia/umbriel-companion:bar";
   };
 
   # Dolphin delegates removable and secondary-drive mounts to UDisks2, which

@@ -1,0 +1,147 @@
+{ lib, pkgs, ... }:
+let
+  # Keep the bar transparent and unblurred. Attached panels manage their own blur.
+  commonBar = {
+    background_opacity = 0.0;
+    border_width = 0.0;
+    capsule = true;
+    capsule_border = "outline_variant";
+    capsule_foreground = "#FFFFFF";
+    capsule_opacity = 0.3;
+    capsule_padding = 10.0;
+    capsule_radius = 80;
+    capsule_thickness = 1.0;
+    color = "#FFFFFF";
+    compositor_blur = false;
+    hover_highlight = true;
+    panel_overlap = -2;
+    font_family = "JetBrainsMono Nerd Font";
+    font_scale = 0.9;
+    margin_ends = 0;
+    margin_edge = 5;
+    margin_opposite_edge = 0;
+    padding = 10;
+    scale = 1.1;
+    shadow = false;
+    thickness = 26;
+    end = [
+      "tray"
+      "network"
+      "bluetooth"
+      "volume"
+      "battery"
+      "notifications"
+      "clock"
+      "session"
+    ];
+  };
+  start = [
+    "settings"
+    "wallpaper"
+    "mpvpaper"
+    "active_window"
+  ];
+  workspaceLayout = {
+    inherit start;
+    center = [ "workspaces" ];
+  };
+  layouts = {
+    # Preserve the widget IDs used by Noctalia's saved settings.
+    umbriel = {
+      start = [ "umbriel_companion" ] ++ start;
+      center = [
+        "taskbar_2"
+        "bar"
+      ];
+    };
+    niri = {
+      inherit start;
+      center = [ "taskbar_2" ];
+    };
+    hyprland = workspaceLayout;
+    mango = workspaceLayout;
+  };
+
+  # Noctalia appends unlisted bars to bar.order. Keep just the Umbriel bar
+  # enabled as a fallback, then switch to the selected bar at login.
+  toml = pkgs.formats.toml { };
+  fallback = toml.generate "noctalia-bar-fallback.toml" {
+    bar = lib.mapAttrs (name: _: { enabled = name == "umbriel"; }) layouts;
+  };
+  selectors = lib.mapAttrs (
+    active: _:
+    toml.generate "noctalia-${active}.toml" {
+      bar = {
+        order = [ active ];
+      }
+      // lib.optionalAttrs (active != "umbriel") {
+        umbriel.enabled = false;
+        ${active}.enabled = true;
+      };
+    }
+  ) layouts;
+  profiles = pkgs.linkFarm "noctalia-bar-profiles" {
+    "wm-.toml" = selectors.umbriel;
+    "wm-umbriel.toml" = selectors.umbriel;
+    "wm-Umbriel.toml" = selectors.umbriel;
+    "wm-niri.toml" = selectors.niri;
+    "wm-Niri.toml" = selectors.niri;
+    "wm-Hyprland.toml" = selectors.hyprland;
+    "wm-hyprland.toml" = selectors.hyprland;
+    "wm-mango.toml" = selectors.mango;
+    "wm-mango:wlroots.toml" = selectors.mango;
+    "wm-Mango.toml" = selectors.mango;
+  };
+in
+{
+  home.packages = [ pkgs.bitwarden-cli ];
+
+  programs.noctalia = {
+    enable = true;
+    systemd.enable = true;
+    settings = {
+      include.files = [
+        "${fallback}"
+        "${profiles}/wm-$XDG_CURRENT_DESKTOP.toml"
+      ];
+      bar = lib.mapAttrs (_: layout: commonBar // layout) layouts;
+      plugins.enabled = [
+        "noctalia/mpvpaper"
+        "h465855hgg/lyrics"
+        "noctalia/bitwarden"
+        "kenn/keybind-cheatsheet"
+        "prponkshe/umbriel-displays"
+        "noctalia/umbriel-companion"
+        "soul/umbriel-keybinds"
+        "jslandau/unified-taskbar"
+        "samxu29/umbriel-scratchpad"
+      ];
+      widget = {
+        mpvpaper.type = "noctalia/mpvpaper:mpvpaper";
+        lyrics.type = "h465855hgg/lyrics:lyrics";
+        umbriel_companion.type = "noctalia/umbriel-companion:bar";
+        taskbar_2 = {
+          type = "jslandau/unified-taskbar:taskbar";
+          capsule = false;
+          font_scale = 1.25;
+          scale = 0.7;
+          workspace_label_mode = "initial";
+        };
+        bar = {
+          type = "samxu29/umbriel-scratchpad:bar";
+          capsule = false;
+          group_capsule = false;
+          icon_size = 14.0;
+          show_label = false;
+        };
+        clock.format = "{:%H:%M}";
+        workspaces = {
+          capsule_border_width = 0.5;
+          hide_when_empty = true;
+          inactive_pill_size = 1.15;
+          scale = 1.05;
+        };
+      };
+    };
+  };
+}

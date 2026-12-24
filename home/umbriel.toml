@@ -230,7 +230,7 @@ title_bar = "off"
 # ==============================================================================
 # Layer rules
 # Keep Noctalia's transparent top bar unblurred, matching Hyprland, niri, and Mango.
-# `bar.default.compositor_blur = false` stops Noctalia from publishing a bar blur
+# `bar.umbriel.compositor_blur = false` stops Noctalia from publishing a bar blur
 # region; `blur_ignore_alpha = 1.0` also suppresses any protocol blur on transparent
 # or translucent bar pixels if it is ever re-enabled in Noctalia's UI.
 [[layer_rule]]
@@ -242,7 +242,7 @@ blur_ignore_alpha = 1.0
 # Noctalia panels (bar-attached dropdowns and floating panels) publish exact
 # rounded-rect ext-background-effect blur regions synced to their reveal animation.
 # Keeping `blur_ignore_alpha = 0.0` ensures attached dropdowns still get blurred
-# even when `bar.default.background_opacity = 0.0`, while `blur = false` lets the
+# even when `bar.umbriel.background_opacity = 0.0`, while `blur = false` lets the
 # client region clip blur to the panel body without blurring outer shadow margins.
 [[layer_rule]]
 match.namespace = "^noctalia-(panel|attached-panel)$"
