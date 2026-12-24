@@ -92,9 +92,22 @@ let
     "wm-mango:wlroots.toml" = selectors.mango;
     "wm-Mango.toml" = selectors.mango;
   };
+  controlCenterCentered = pkgs.writeShellApplication {
+    name = "noctalia-control-center-centered";
+    runtimeInputs = with pkgs; [
+      coreutils
+      jq
+      noctalia
+      util-linux
+    ];
+    text = builtins.readFile ./scripts/noctalia-control-center-centered.sh;
+  };
 in
 {
-  home.packages = [ pkgs.bitwarden-cli ];
+  home.packages = [
+    pkgs.bitwarden-cli
+    controlCenterCentered
+  ];
 
   programs.noctalia = {
     enable = true;
@@ -106,13 +119,16 @@ in
       ];
       bar = lib.mapAttrs (_: layout: commonBar // layout) layouts;
       # Float panels instead of attaching them to the transparent bar, avoiding
-      # the hardcoded concave top corner flares on attached panels. Center
-      # Control Center when toggled by shortcut while keeping bar clicks near
-      # the clicked widget.
+      # the hardcoded concave top corner flares on attached panels. Keep
+      # Control Center at "auto" so `open_near_click_control_center` works for
+      # bar widget clicks (Noctalia ignores it when a fixed floating position
+      # is configured); `Super+Shift+A` uses `noctalia-control-center-centered`
+      # to open it centered.
       shell.panel = {
         control_center_placement = "floating";
-        control_center_position = "center";
+        control_center_position = "auto";
         open_near_click_control_center = true;
+        open_near_click_wallpaper = true;
         session_placement = "floating";
         wallpaper_placement = "floating";
       };
@@ -132,7 +148,10 @@ in
           selector_placement = "floating";
           welcome_placement = "floating";
         };
-        "noctalia/mpvpaper".picker_placement = "floating";
+        "noctalia/mpvpaper" = {
+          picker_placement = "floating";
+          picker_open_near_click = true;
+        };
         "noctalia/umbriel-companion".panel_placement = "floating";
         "prponkshe/umbriel-displays".panel_placement = "floating";
       };

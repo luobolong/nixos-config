@@ -344,7 +344,7 @@ blur_optimized = false
 "Mod+B" = { action = "spawn firefox", repeat = false } # 打开浏览器 Firefox / Open browser Firefox
 "Ctrl+Shift+Escape" = { action = "spawn missioncenter", repeat = false } # 打开系统监视器 / System monitor
 "Mod+A" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false } # 打开应用启动器 / Application launcher
-"Mod+Shift+A" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false } # 打开控制中心 / Control Center
+"Mod+Shift+A" = { action = "spawn noctalia-control-center-centered", repeat = false } # 打开控制中心 / Control Center
 "Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false } # 打开剪贴板历史 / Clipboard history
 "Mod+Shift+D" = { action = "spawn noctalia msg panel-toggle prponkshe/umbriel-displays:panel", repeat = false } # 打开显示器设置面板 / Open display settings panel
 
