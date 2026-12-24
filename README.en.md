@@ -88,7 +88,7 @@ git diff master...laptop -- flake.nix home/default.nix home/noctalia.nix hosts/n
 │   ├── mango.nix                     # Mango config and writable includes
 │   ├── mango.conf                    # Mango appearance, tags, layouts, and bindings
 │   ├── umbriel.nix                   # Umbriel config, shader pools, stacking focus service, and includes
-│   ├── umbriel.toml                  # Umbriel appearance, layouts, scratchpads, submaps, and bindings
+│   ├── umbriel.toml                  # Umbriel appearance, layouts, scratchpads, and bindings
 │   ├── noctalia.nix                   # Session-specific bars, plugins, and widget settings
 │   ├── noctalia-templates.nix         # Desktop and application template defaults
 │   ├── noctalia-app-themes.nix        # GTK, Kitty, Qt/KDE consumers and first-login setup
@@ -620,7 +620,7 @@ Uses Umbriel 1.1.0 and <code>xdg-desktop-portal-umbriel</code> from the locked n
 
 Noctalia's built-in <code>umbriel</code> template is enabled by default. <code>home/umbriel.toml</code> places <code>noctalia.toml</code> last in <code>[include.optional]</code> and omits hardcoded color tables so Noctalia's apply hook leaves the read-only symlink untouched while applying its palette; the custom undo hook clears only the writable <code>~/.config/umbriel/noctalia.toml</code>. Visual styling keeps 10px corners, 2px borders, 4-pass neutral blur, Kitty/Dolphin glass opacity, unblurred transparent Noctalia bars, and automatic server-side title bars in the <code>stacking</code> layout only (with circular control buttons even when <code>Super + Shift + G</code> disables window rounding). A companion <code>umbriel-stacking-focus.service</code> switches <code>input.focus.follows_mouse</code> to <code>"off"</code> (click-to-focus and raise) whenever the focused workspace is in <code>stacking</code> mode and restores <code>"sloppy"</code> on tiling layouts, and <code>Super + Shift + G</code> (<code>toggle-gaps</code>) restores the focused workspace's runtime layout override after reloading.
 
-Core shortcuts stay aligned with Hyprland and niri habits while exposing Umbriel-native capabilities (per-workspace layouts, workspace and spread overviews, tab groups, named scratchpads, windowed fullscreen, floating minimize, native screen zoom, and dedicated submaps for screencasting, GLSL shader effects, and stacking arrangement):
+Common shortcuts match Hyprland and niri. Umbriel also supports per-workspace layouts, workspace and spread overviews, tab groups, named scratchpads, windowed fullscreen, minimizing floating windows, and screen zoom.
 
 | Binding | Action |
 | --- | --- |
@@ -630,7 +630,7 @@ Core shortcuts stay aligned with Hyprland and niri habits while exposing Umbriel
 | <code>Super + F</code>, <code>Super + M</code>, <code>Super + Shift + F</code> / <code>Super + F11</code> | Maximize column or tile / maximize to usable edges / fullscreen |
 | <code>Super + Alt + F</code> | Windowed fullscreen (Umbriel feature: keep fullscreen video inside its tile) |
 | <code>Super + N</code> / <code>Super + Shift + N</code>, <code>Super + Ctrl + D</code> | Minimize/restore floating windows, toggle show-desktop (Umbriel feature) |
-| <code>Super + Alt + L</code>, <code>Super + Escape</code>, <code>Super + Shift + E</code> | Noctalia lock / toggle shortcut inhibition / quit Umbriel (with confirmation) |
+| <code>Super + Alt + L</code>, <code>Super + Shift + E</code> | Noctalia lock / quit Umbriel (with confirmation) |
 | <code>Alt + Tab</code>, <code>Super + Tab</code>, <code>Super + Alt + Tab</code> | Noctalia window switcher / previous workspace / previously focused window |
 | <code>Super + arrows</code> or <code>H/J/K/L</code> | Directional focus; add <code>Ctrl</code> to move columns/windows; <code>Super + Shift + arrows</code> resizes primary/secondary extent |
 | <code>Super + Shift + H/J/K/L</code>, <code>Super + Ctrl + Shift + arrows/HJKL</code> | Focus monitors / move column to monitor |
@@ -646,13 +646,10 @@ Core shortcuts stay aligned with Hyprland and niri habits while exposing Umbriel
 | <code>Super + Alt + J</code>, <code>Super + Ctrl + =/-</code> | Toggle dwindle split direction / increase or decrease master count |
 | <code>Super + S</code> / with <code>Shift</code> / with <code>Ctrl</code>, <code>Super + `</code> | Toggle general scratchpad / move in or out / cycle one window at a time; grave toggles an auto-launching Kitty scratchpad |
 | <code>Super + Alt + =/-/0</code>, <code>Super + Alt + wheel</code> | Pointer-centered native zoom in / out / reset (matching Hyprland) |
-| <code>Super + Y</code> (<code>screencast</code> submap) | Dynamic screencast target: <code>W</code> window / <code>O</code> output / <code>F</code> follow window / <code>M</code> follow output / <code>S</code> stop following / <code>C</code> clear |
-| <code>Super + X</code> (<code>effects</code> submap) | Live GLSL effects: <code>B</code> border pool / <code>C</code> cursor pool / <code>W</code> scanlines / <code>S</code> vignette (<code>Shift</code> toggles, <code>Ctrl</code> resets) |
-| <code>Super + Z</code> (<code>arrange</code> submap) | Stacking region snap (arrows/<code>HJKL</code> halves, <code>1..4</code> quarters, <code>0/C</code> clear), temporary arrange (<code>S/D/M</code>), workspace-output moves (<code>N/P/X/R</code>), and display settings/arrangement (<code>O/A</code>) |
 | <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>, <code>Super + Shift + P</code> | Shared <code>screenshot</code> script (area or click-window / frozen / output / all) and color picker |
 | <code>Super + /</code> / <code>Super + Shift + /</code>, <code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> bilingual grouped cheatsheet / reload configuration |
 
-Bundled shader presets and pools are generated into <code>~/.config/umbriel/effects.toml</code> by <code>home/umbriel.nix</code> without enabling any global effect at startup, preserving idle GPU efficiency and direct scanout until triggered through <code>Super + X</code>. <code>Super + left/right mouse</code> drag/resize and tiled edge resizing are built into Umbriel; three-finger swipes navigate workspaces or pan the strip, while four-finger up/down opens the workspace overview and spread overview. Display settings are managed graphically by the Noctalia [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays) (<code>prponkshe/umbriel-displays</code>) plugin, persisting changes directly to <code>~/.config/umbriel/outputs.toml</code> (including arrangement, HDR/VRR, and watchdog recovery); <code>wlr-randr</code> also works for temporary adjustments.
+<code>home/umbriel.nix</code> writes the bundled shader presets and pools to <code>~/.config/umbriel/effects.toml</code>. Global effects are off by default. <code>Super + left/right mouse</code> drag/resize and tiled edge resizing are built into Umbriel; three-finger swipes navigate workspaces or pan the strip, while four-finger up/down opens the workspace overview and spread overview. Display settings are managed graphically by the Noctalia [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays) (<code>prponkshe/umbriel-displays</code>) plugin, persisting changes directly to <code>~/.config/umbriel/outputs.toml</code> (including arrangement, HDR/VRR, and watchdog recovery); <code>wlr-randr</code> also works for temporary adjustments.
 
 ### Runtime-generated configuration
 

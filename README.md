@@ -88,7 +88,7 @@ git diff master...laptop -- flake.nix home/default.nix home/noctalia.nix hosts/n
 │   ├── mango.nix                     # Mango 配置与可写 include 管理
 │   ├── mango.conf                    # Mango 外观、标签、布局与快捷键
 │   ├── umbriel.nix                   # Umbriel 配置、着色器池、堆叠聚焦服务与可写 include
-│   ├── umbriel.toml                  # Umbriel 外观、多布局、暂存区、子模式与快捷键
+│   ├── umbriel.toml                  # Umbriel 外观、多布局、暂存区与快捷键
 │   ├── noctalia.nix                   # 按桌面会话选择的状态栏、插件和组件设置
 │   ├── noctalia-templates.nix         # 桌面和应用模板的默认设置
 │   ├── noctalia-app-themes.nix        # GTK、Kitty、Qt/KDE 主题消费端与首次初始化
@@ -620,7 +620,7 @@ Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、
 
 Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.toml</code> 将 <code>noctalia.toml</code> 置于 <code>[include.optional]</code> 末尾且不在主配置中硬编码颜色表，Noctalia 的应用钩子可直接识别并保持受管理主配置只读；撤销钩子仅清空可写的 <code>~/.config/umbriel/noctalia.toml</code>。外观沿用 10px 圆角、2px 边框、4 次模糊、Kitty/Dolphin 透明玻璃效果、Noctalia 透明栏去模糊规则，并仅在 <code>stacking</code> 布局中自动显示服务端标题栏（按钮保持圆形，不受 <code>Super + Shift + G</code> 归零圆角影响）；配套的 <code>umbriel-stacking-focus.service</code> 会在聚焦工作区处于 <code>stacking</code> 布局时自动将 <code>input.focus.follows_mouse</code> 切为 <code>"off"</code>（点击激活并置顶），切回平铺布局时恢复 <code>"sloppy"</code>；<code>Super + Shift + G</code>（<code>toggle-gaps</code>）重载后会自动恢复当前工作区的运行时布局。
 
-常规操作保持与 Hyprland / niri 统一的按键习惯，并补充 Umbriel 原生特性（四布局切换、双总览、标签组、命名暂存区、窗口内全屏、浮动最小化、原生缩放、动态投屏 / 着色器特效 / 堆叠贴靠子模式）：
+常用快捷键与 Hyprland 和 niri 保持一致。Umbriel 还支持四种工作区布局、双总览、标签组、命名暂存区、窗口内全屏、浮动窗口最小化和屏幕缩放。
 
 | 快捷键 | 动作 |
 | --- | --- |
@@ -630,7 +630,7 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 | <code>Super + F</code>、<code>Super + M</code>、<code>Super + Shift + F</code> / <code>Super + F11</code> | 最大化列或平铺块 / 最大化到可用边缘 / 全屏 |
 | <code>Super + Alt + F</code> | 窗口内全屏（Umbriel 特性：视频或浏览器全屏留在当前格内） |
 | <code>Super + N</code> / <code>Super + Shift + N</code>、<code>Super + Ctrl + D</code> | 最小化/恢复浮动窗口、切换显示桌面（Umbriel 特性） |
-| <code>Super + Alt + L</code>、<code>Super + Escape</code>、<code>Super + Shift + E</code> | Noctalia 锁屏 / 切换快捷键抑制 / 退出 Umbriel（带确认） |
+| <code>Super + Alt + L</code>、<code>Super + Shift + E</code> | Noctalia 锁屏 / 退出 Umbriel（带确认） |
 | <code>Alt + Tab</code>、<code>Super + Tab</code>、<code>Super + Alt + Tab</code> | Noctalia 窗口切换器 / 返回上次工作区 / 返回上次窗口 |
 | <code>Super + 方向键</code> 或 <code>H/J/K/L</code> | 方向焦点；<code>Super + Ctrl</code> 移动列或窗口；<code>Super + Shift + 方向键</code> 调整主/次尺寸 |
 | <code>Super + Shift + H/J/K/L</code>、<code>Super + Ctrl + Shift + 方向键/HJKL</code> | 切换显示器 / 将列移到对应显示器 |
@@ -646,13 +646,10 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 | <code>Super + Alt + J</code>、<code>Super + Ctrl + =/-</code> | 切换 Dwindle 分割方向 / 增减 Master 主窗数量 |
 | <code>Super + S</code> / 加 <code>Shift</code> / 加 <code>Ctrl</code>、<code>Super + `</code> | 显隐通用暂存区 / 移入或移出 / 单窗轮换；反引号唤出自动启动的 Kitty 暂存终端 |
 | <code>Super + Alt + =/-/0</code>、<code>Super + Alt + 滚轮</code> | 指针跟随屏幕放大 / 缩小 / 重置（与 Hyprland 习惯一致） |
-| <code>Super + Y</code>（<code>screencast</code> 子模式） | 动态切换投屏目标：<code>W</code> 窗口 / <code>O</code> 显示器 / <code>F</code> 跟随窗口 / <code>M</code> 跟随显示器 / <code>S</code> 停止跟随 / <code>C</code> 暂停 |
-| <code>Super + X</code>（<code>effects</code> 子模式） | 实时 GLSL 特效：<code>B</code> 边框池 / <code>C</code> 光标池 / <code>W</code> 窗口扫描线 / <code>S</code> 屏幕暗角（加 <code>Shift</code> 开关，加 <code>Ctrl</code> 重置） |
-| <code>Super + Z</code>（<code>arrange</code> 子模式） | 堆叠区贴靠（方向/<code>HJKL</code> 半屏、<code>1..4</code> 四分屏、<code>0/C</code> 清除）、临时排布（<code>S/D/M</code>）、跨屏工作区（<code>N/P/X/R</code>）及显示器面板/排列（<code>O/A</code>） |
 | <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>、<code>Super + Shift + P</code> | 共用 <code>screenshot</code> 脚本截图（选区兼选窗 / 冻结选区 / 当前屏 / 全屏）与取色 |
 | <code>Super + /</code> / <code>Super + Shift + /</code>、<code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> 中英双语分组快捷键面板 / 手动重载配置 |
 
-内置着色器池由 <code>home/umbriel.nix</code> 生成至 <code>~/.config/umbriel/effects.toml</code>，默认不全局启用任何特效以保持零空闲 GPU 开销和直出扫描（direct scanout），仅在通过 <code>Super + X</code> 触发时按需启用。<code>Super + 鼠标左/右键</code> 拖动与缩放以及平铺边缘拖动缩放均由 Umbriel 原生提供；三指滑动用于切换工作区或滚动条带，四指上/下滑分别打开工作区总览与窗口展开总览。显示器配置由 Noctalia 的 [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays)（<code>prponkshe/umbriel-displays</code>）插件图形化管理并持久化写入 <code>~/.config/umbriel/outputs.toml</code>（支持分辨率、刷新率、缩放、拖拽排列、HDR/VRR 与防黑屏守护），也可临时使用 <code>wlr-randr</code>。
+内置着色器池由 <code>home/umbriel.nix</code> 生成至 <code>~/.config/umbriel/effects.toml</code>，默认不启用全局特效。<code>Super + 鼠标左/右键</code> 拖动与缩放以及平铺边缘拖动缩放均由 Umbriel 原生提供；三指滑动用于切换工作区或滚动条带，四指上/下滑分别打开工作区总览与窗口展开总览。显示器配置由 Noctalia 的 [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays)（<code>prponkshe/umbriel-displays</code>）插件图形化管理并持久化写入 <code>~/.config/umbriel/outputs.toml</code>（支持分辨率、刷新率、缩放、拖拽排列、HDR/VRR 与防黑屏守护），也可临时使用 <code>wlr-randr</code>。
 
 ### 运行时生成的配置
 
