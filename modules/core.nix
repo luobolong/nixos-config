@@ -80,6 +80,21 @@ in
   nixpkgs = {
     config.allowUnfree = true;
     overlays = [
+      (final: prev: {
+        # QQ's bundled librtmp.so still links libhogweed.so.6 and libnettle.so.8.
+        qq = prev.qq.overrideAttrs (oldAttrs: {
+          buildInputs = oldAttrs.buildInputs ++ [ final.nettle_3 ];
+        });
+
+        # Cargo 1.100 changed OUT_DIR. Point Magpie at the patched nvtop
+        # sources already prepared by nixpkgs so it can build offline.
+        mission-center = prev.mission-center.overrideAttrs (oldAttrs: {
+          postPatch = oldAttrs.postPatch + ''
+            substituteInPlace "$SRC_NVTOP_DIR/nvtop.json" \
+              --replace-fail "nvtop-src" "$DEST_NVTOP_DIR"
+          '';
+        });
+      })
       # cc-switch 3.16.5 links rusqlite against the system SQLite but nixpkgs omits
       # it from buildInputs, so the build fails with "cannot find -lsqlite3" and
       # never reaches the binary cache. Drop this once nixpkgs adds the dependency.

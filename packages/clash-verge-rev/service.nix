@@ -26,7 +26,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     (replaceVars ./patch-packaged-core.patch {
       mihomo = lib.getExe mihomo;
     })
-    # Let systemd's RuntimeDirectory and Group own the IPC socket access policy.
+    # Use the tmpfiles-managed runtime directory and the service group for IPC.
     ./patch-systemd-runtime-dir.patch
   ];
 
