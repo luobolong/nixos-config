@@ -1,4 +1,7 @@
 {
+  config,
+  inputs,
+  lib,
   pkgs,
   hostname,
   username,
@@ -8,6 +11,46 @@ let
   # The declarative login password for both ben and root is q. Replace this
   # hash as soon as possible after installation.
   loginPasswordHash = "$6$R1okLc57kK.c4j7/$t7Vr4cPUATqr1LthGUK8rX1MePp8yKUPltzSzLNbWT7OaN153SYID5hrvb3hse.Mgh6g54v1PFYheRHPx/l8W1";
+  xiloCli = inputs.xilo.packages.${pkgs.stdenv.hostPlatform.system}.xilo-cli;
+  xiloPostBuildHook = pkgs.writeShellApplication {
+    name = "xilo-post-build-hook";
+    runtimeInputs = [
+      pkgs.curl
+      xiloCli
+    ];
+    text = ''
+      [ -n "''${OUT_PATHS:-}" ] || exit 0
+
+      envFile=""
+      for candidate in ${config.sops.secrets.xilo_hook_env.path} /etc/xilo/hook.env; do
+        if [ -r "$candidate" ]; then
+          envFile="$candidate"
+          break
+        fi
+      done
+      [ -n "$envFile" ] || exit 0
+
+      set -a
+      # shellcheck source=/dev/null
+      if ! . "$envFile" 2>/dev/null; then
+        exit 0
+      fi
+      set +a
+
+      XILO_URL="''${XILO_URL:-http://192.168.0.8:8080}"
+      XILO_CACHE="''${XILO_CACHE:-admin/nixos}"
+      export XILO_URL XILO_CACHE
+      [ -n "''${XILO_TOKEN:-}" ] || exit 0
+
+      # Skip quietly when Xilo is unreachable so offline builds always succeed.
+      curl -fsS --connect-timeout 1 --max-time 2 "''${XILO_URL%/}/healthz" >/dev/null 2>&1 || exit 0
+
+      read -r -a outPaths <<< "$OUT_PATHS"
+      [ "''${#outPaths[@]}" -gt 0 ] || exit 0
+
+      printf '%s\n' "''${outPaths[@]}" | xilo push "$XILO_CACHE" - --quiet --detach >/dev/null 2>&1 || true
+    '';
+  };
 
 in
 {
@@ -64,6 +107,17 @@ in
         "nix-command"
         "flakes"
       ];
+      extra-substituters = [
+        "http://192.168.0.8:8080/c/admin/pinned?priority=25"
+        "http://192.168.0.8:8080/c/admin/nixos?priority=30"
+      ];
+      extra-trusted-public-keys = [
+        "192.168.0.8/admin/pinned-1:vPENJZWG+c5Mt8E43ChJ23XGEZHHrMR+GcdxtjquAJg="
+        "192.168.0.8/admin/nixos-1:9Uq9hwRwDy3Zc2d1K0Oc7o5aTle2FVHBV8Dhw32m2s0="
+      ];
+      connect-timeout = 3;
+      fallback = true;
+      post-build-hook = lib.getExe xiloPostBuildHook;
       warn-dirty = false;
     };
     gc.automatic = false;
@@ -119,6 +173,14 @@ in
   services.fstrim.enable = true;
   services.openssh.enable = true;
 
+  sops.secrets.xilo_hook_env = {
+    sopsFile = ../secrets/xilo.yaml;
+    format = "yaml";
+    key = "xilo_hook_env";
+    owner = "root";
+    mode = "0400";
+  };
+
   environment.systemPackages = with pkgs; [
     bubblewrap
     git
@@ -129,6 +191,7 @@ in
     sbctl
     efibootmgr
     vim
+    xiloCli
   ];
 
   system.stateVersion = "25.11";

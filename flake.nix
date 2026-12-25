@@ -41,6 +41,11 @@
       url = "github:luobolong/turing-smart-screen-qt";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    xilo = {
+      url = "git+https://github.com/stubbedev/xilo";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

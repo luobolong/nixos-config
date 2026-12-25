@@ -56,6 +56,28 @@
         "type": "github"
       }
     },
+    "devtools": {
+      "inputs": {
+        "flake-parts": [
+          "xilo",
+          "flake-parts"
+        ],
+        "nixpkgs": "nixpkgs_2"
+      },
+      "locked": {
+        "lastModified": 1797851701,
+        "narHash": "sha256-hrycoKHx0HmIV/uBvQMPwF99ntnWqeidVo+1Qj2hctA=",
+        "owner": "stubbedev",
+        "repo": "flakes.nix",
+        "rev": "360c5c74891a39aae195baf119b0983d73d7f291",
+        "type": "github"
+      },
+      "original": {
+        "owner": "stubbedev",
+        "repo": "flakes.nix",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -73,6 +95,27 @@
       "original": {
         "owner": "nix-community",
         "repo": "disko",
+        "type": "github"
+      }
+    },
+    "flake-parts": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "xilo",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
         "type": "github"
       }
     },
@@ -132,6 +175,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "astronvim": "astronvim",
@@ -142,7 +201,8 @@
         "linuxqq-wayland-fix": "linuxqq-wayland-fix",
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix",
-        "turing-screen": "turing-screen"
+        "turing-screen": "turing-screen",
+        "xilo": "xilo"
       }
     },
     "sops-nix": {
@@ -183,6 +243,28 @@
         "owner": "luobolong",
         "repo": "turing-smart-screen-qt",
         "type": "github"
+      }
+    },
+    "xilo": {
+      "inputs": {
+        "devtools": "devtools",
+        "flake-parts": "flake-parts",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798175173,
+        "narHash": "sha256-jho5lDzgh1lDnLIHQGp7Oi9r8C/i5j9sDilL/T9KlgI=",
+        "ref": "refs/heads/master",
+        "rev": "9ea3a980b41afcc4cc3321adedf9829f854a5f5b",
+        "revCount": 527,
+        "type": "git",
+        "url": "https://github.com/stubbedev/xilo"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://github.com/stubbedev/xilo"
       }
     }
   },
