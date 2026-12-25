@@ -126,7 +126,6 @@ in
     wget
     btrfs-assistant
     btrfs-progs
-    disko
     sbctl
     efibootmgr
     vim

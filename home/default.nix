@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  isLaptop,
   lib,
   pkgs,
   username,
@@ -525,7 +526,20 @@ in
     portalPackage = null;
     systemd.enable = true;
     configType = "lua";
-    extraConfig = builtins.readFile ./hyprland.lua;
+    extraConfig =
+      builtins.readFile ./hyprland.lua
+      + lib.optionalString isLaptop ''
+
+        -- Laptop pointer and touchpad tuning.
+        hl.config({
+          input = {
+            sensitivity = 0.3,
+            touchpad = {
+              scroll_factor = 0.3,
+            },
+          },
+        })
+      '';
   };
 
   # This file is fully managed here. Replace an existing copy directly so a

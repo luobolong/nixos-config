@@ -1,5 +1,6 @@
 {
   inputs,
+  isLaptop,
   username,
   ...
 }:
@@ -20,7 +21,7 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-backup";
-    extraSpecialArgs = { inherit inputs username; };
+    extraSpecialArgs = { inherit inputs isLaptop username; };
     users.${username} = import ../../home;
   };
 }

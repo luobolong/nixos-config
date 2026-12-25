@@ -56,23 +56,52 @@
       system = "x86_64-linux";
       hostname = "nixos";
       username = "ben";
-      packagePkgs = self.nixosConfigurations.${hostname}.pkgs;
+      mkHost =
+        {
+          hostDir,
+          isLaptop,
+          extraModules ? [ ],
+        }:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = {
+            inherit
+              inputs
+              hostname
+              username
+              isLaptop
+              ;
+          };
+          modules = [
+            sops-nix.nixosModules.sops
+            home-manager.nixosModules.home-manager
+            inputs.linuxqq-wayland-fix.nixosModules.default
+            hostDir
+          ]
+          ++ extraModules;
+        };
+      packagePkgs = self.nixosConfigurations.desktop.pkgs;
     in
     {
-      nixosConfigurations.${hostname} = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit inputs hostname username; };
-        modules = [
-          disko.nixosModules.disko
-          sops-nix.nixosModules.sops
-          home-manager.nixosModules.home-manager
-          inputs.linuxqq-wayland-fix.nixosModules.default
-          inputs.turing-screen.nixosModules.default
-          ./hosts/nixos
-        ];
+      nixosConfigurations = {
+        desktop = mkHost {
+          hostDir = ./hosts/desktop;
+          isLaptop = false;
+          extraModules = [
+            disko.nixosModules.disko
+            inputs.turing-screen.nixosModules.default
+          ];
+        };
+        laptop = mkHost {
+          hostDir = ./hosts/laptop;
+          isLaptop = true;
+        };
       };
 
-      checks.${system}.nixos = self.nixosConfigurations.${hostname}.config.system.build.toplevel;
+      checks.${system} = {
+        desktop = self.nixosConfigurations.desktop.config.system.build.toplevel;
+        laptop = self.nixosConfigurations.laptop.config.system.build.toplevel;
+      };
 
       packages.${system} =
         (import ./packages {

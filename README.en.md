@@ -15,8 +15,8 @@ This repository is a complete personal machine configuration, not a hardware-neu
 | Item | Current value |
 |---|---|
 | Architecture | <code>x86_64-linux</code> |
-| Flake output | <code>nixosConfigurations.nixos</code> |
-| Host name | <code>nixos</code> |
+| Flake outputs | <code>nixosConfigurations.desktop</code>, <code>nixosConfigurations.laptop</code> |
+| Host name | <code>nixos</code> (shared by both hosts) |
 | User | <code>ben</code> |
 | Nixpkgs | <code>nixos-unstable</code> |
 | NixOS / Home Manager state version | <code>25.11</code> |
@@ -37,27 +37,21 @@ Highlights:
 - ChatGPT, DeepSeek Harness, and the OBS Bilibili plugin come from nixpkgs; AudioMonitor and bili-danmaku-tui use upstream flakes. [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) provides QQ clipboard, screen-sharing, and screenshot fixes on Wayland.
 - Noctalia templates coordinate desktop, GTK3/GTK4, Kitty, and Qt/KDE palettes while retaining Papirus Dark icons and Bibata cursors.
 
-### Branch model
+### Multi-host model
 
-<code>master</code> is the Disko-based AMD x86-64 baseline. <code>laptop</code> is the device-specific configuration for the current Lenovo laptop. <code>master</code> is an ancestor of <code>laptop</code>; shared changes are intended to remain synchronized while the following host-specific differences stay separate.
+The repository maintains both the desktop and laptop Flake outputs on <code>master</code> (the legacy <code>laptop</code> branch has been merged in and is kept only as a historical reference). Both hosts share one <code>flake.lock</code>, <code>modules/</code>, and most of <code>home/</code>. The system host name (<code>networking.hostName</code>) stays <code>nixos</code> on both machines; build targets are selected through the Flake output names <code>desktop</code> and <code>laptop</code>.
 
-| Scope | <code>master</code> | <code>laptop</code> |
+| Scope | <code>desktop</code> | <code>laptop</code> |
 |---|---|---|
-| Intended target | Fresh-disk deployment baseline | Installed Lenovo IdeaPad Pro 5 14APH8 |
-| Disk management | Imports Disko through the Flake, system modules, and maintenance packages | Does not import Disko; only mounts existing filesystems |
-| Disk layout | Repartitions <code>/dev/disk/by-id/CHANGE_ME</code> into a 2 GiB ESP and a Btrfs system partition, then creates a separate <code>@root/swap</code> subvolume; NixOS automatically creates a 64 GiB swapfile | Expects existing 2 GiB <code>NIXBOOT</code>, 32 GiB <code>nixos-swap</code>, and <code>nixos</code> labels and does not create partitions |
-| Btrfs subvolumes | Disko creates <code>@root</code>, <code>@nix</code>, <code>@home</code>, and snapshot subvolumes | Mounts existing <code>@root</code>, <code>@nix</code>, and <code>@home</code> subvolumes |
+| Intended target | Disko-based AMD x86-64 desktop | Installed Lenovo IdeaPad Pro 5 14APH8 |
+| Disk management | Imports Disko and installs the <code>disko</code> package only on <code>desktop</code> | Does not import Disko; only mounts existing filesystems |
+| Disk layout | Repartitions <code>/dev/disk/by-id/CHANGE_ME</code> into a 2 GiB ESP and a Btrfs system partition, then creates a separate <code>@root/swap</code> subvolume; NixOS automatically creates a 64 GiB swapfile | Expects existing 2 GiB <code>NIXBOOT</code> and <code>nixos</code> labels; creates no partitions, and NixOS automatically creates a 32 GiB swapfile |
+| Btrfs subvolumes | Disko creates <code>@root</code>, <code>@nix</code>, <code>@home</code>, and snapshot subvolumes | Mounts existing <code>@root</code>, <code>@nix</code>, and <code>@home</code>; the initialization service creates a separate <code>@root/swap</code> subvolume if missing |
 | Windows dual boot | Uses Windows ESP PARTUUID <code>991a77db-c316-4f75-b9df-bc05e179a798</code>; the ESP should be on another disk that Disko will not erase | Uses <code>084dbc6c-e077-48f9-b6d5-ccd76d8f1d42</code> for the Windows ESP on the same SSD |
+| Secondary display service | Enables the <code>turing-screen</code> module and service | Omits <code>turing-screen</code> |
 | Internal panel | No EDID override | Loads a corrected EDID in the initrd for the 2880×1800 panel 120 Hz mode |
-| Default Noctalia bar | All monitors use the layout for the current desktop session | Shows network, Bluetooth, and battery widgets; all monitors use the default layout |
-| Flake lock file | Contains the Disko input closure | Omits the Disko input closure |
-
-Inspect the exact committed branch delta with:
-
-~~~bash
-git diff --stat master...laptop
-git diff master...laptop -- flake.nix home/default.nix home/noctalia.nix hosts/nixos modules/core.nix
-~~~
+| Hyprland input | <code>sensitivity = -0.25</code>, <code>scroll_factor = 0.5</code> | <code>sensitivity = 0.3</code>, <code>scroll_factor = 0.3</code> |
+| Default Noctalia bar | Session-specific layouts with month, day, and time | Compact session layouts with network, Bluetooth, battery, and a time-only clock |
 
 ### Repository layout
 
@@ -66,11 +60,16 @@ git diff master...laptop -- flake.nix home/default.nix home/noctalia.nix hosts/n
 ├── .sops.yaml                        # GPG and Age recipient rules
 ├── flake.nix                         # Inputs, host output, checks, formatter
 ├── flake.lock
-├── hosts/nixos/
-│   ├── default.nix                   # Host imports and Home Manager wiring
-│   ├── disk-config.nix               # Branch-specific provisioning or mounts
-│   ├── hardware-configuration.nix    # AMD hardware, ESP, and laptop EDID
-│   └── lenovo-14aph8-edid.hex        # Corrected EDID on the laptop branch
+├── hosts/
+│   ├── desktop/
+│   │   ├── default.nix               # Desktop imports, disko, turing-screen, Home Manager
+│   │   ├── disk-config.nix           # Disko layout
+│   │   └── hardware-configuration.nix # Desktop AMD hardware, 64 GiB swapfile, ESP
+│   └── laptop/
+│       ├── default.nix               # Laptop imports and Home Manager wiring
+│       ├── disk-config.nix           # Existing partition mounts
+│       ├── hardware-configuration.nix # Laptop AMD hardware, 32 GiB swapfile, ESP, EDID
+│       └── lenovo-14aph8-edid.hex    # Corrected EDID for the laptop panel
 ├── modules/
 │   ├── core.nix                      # Users, Nix, kernel, SSH, system tools
 │   ├── desktop.nix                   # Wayland sessions, audio, Bluetooth, IME, fonts
@@ -116,10 +115,10 @@ let
 in
 ~~~
 
-- <code>hostname</code> controls both <code>networking.hostName</code> and the Flake output name. After changing it to <code>my-host</code>, installation and rebuild commands must target <code>.#my-host</code>.
-- <code>hosts/nixos</code> is a fixed source directory. It does not change automatically and does not need to be renamed just because the host name changes.
+- <code>hostname</code> controls <code>networking.hostName</code> (kept as <code>nixos</code> on both machines), while the Flake outputs are <code>desktop</code> and <code>laptop</code>. Select the target with <code>.#desktop</code> or <code>.#laptop</code>.
+- <code>hosts/desktop</code> and <code>hosts/laptop</code> are the host source directories; they do not change automatically with the host name.
 - <code>username</code> is passed to the NixOS user and Home Manager configuration. After changing it, review the Git name, email, signing key, and other personal settings in <code>home/default.nix</code>.
-- Replace <code>ben</code> and <code>nixos</code> in the command examples in this document with the new values.
+- Replace <code>ben</code>, <code>desktop</code>, and <code>laptop</code> in the command examples in this document as needed.
 
 #### Accounts and passwords
 
@@ -133,13 +132,13 @@ Split this into two hash variables if root and the normal user should have diffe
 
 #### CPU, graphics, and laptop panel
 
-<code>hosts/nixos/hardware-configuration.nix</code> assumes an AMD CPU and AMDGPU. It enables <code>kvm-amd</code>, AMD microcode, early AMDGPU KMS, and 32-bit graphics support. Intel, NVIDIA, or other hardware needs corresponding changes.
+<code>hosts/desktop/hardware-configuration.nix</code> and <code>hosts/laptop/hardware-configuration.nix</code> assume an AMD CPU and AMDGPU. They enable <code>kvm-amd</code>, AMD microcode, early AMDGPU KMS, and 32-bit graphics support. Intel, NVIDIA, or other hardware needs corresponding changes.
 
-The <code>laptop</code> branch additionally loads a corrected EDID for the Lenovo IdeaPad Pro 5 14APH8. Only the matching 2880×1800 panel needs these settings. On another device, remove the EDID firmware build, the <code>drm.edid_firmware</code> kernel parameter, and the related firmware path.
+The <code>laptop</code> target additionally loads a corrected EDID for the Lenovo IdeaPad Pro 5 14APH8. Only the matching 2880×1800 panel needs these settings. On another device, remove the EDID firmware build, the <code>drm.edid_firmware</code> kernel parameter, and the related firmware path.
 
 #### Windows ESP
 
-Limine locates Windows Boot Manager through the GPT PARTUUID of the Windows ESP. Find the actual value and update <code>boot.loader.limine.windowsEfiPartuuid</code> in <code>hosts/nixos/hardware-configuration.nix</code>:
+Limine locates Windows Boot Manager through the GPT PARTUUID of the Windows ESP. Find the actual value and update <code>boot.loader.limine.windowsEfiPartuuid</code> in the corresponding host's <code>hardware-configuration.nix</code>:
 
 ~~~bash
 lsblk -o PATH,SIZE,FSTYPE,LABEL,PARTUUID,PARTLABEL,MOUNTPOINTS
@@ -153,29 +152,26 @@ Do not deploy this repository unchanged without checking all of the following:
 
 1. Replace the default password hash and review the host name, user name, Git identity, and sops recipients.
 2. OpenSSH is enabled while the firewall is disabled; the network and SSH authentication policy must make this acceptable.
-3. The <code>master</code> Disko device is no longer <code>/dev/disk/by-id/CHANGE_ME</code>, and the selected disk is definitely safe to erase in full.
-4. The labels and Btrfs subvolumes expected by <code>laptop</code> already exist; that branch does not create them.
+3. The <code>desktop</code> Disko device is no longer <code>/dev/disk/by-id/CHANGE_ME</code>, and the selected disk is definitely safe to erase in full.
+4. The labels and root, nix, and home subvolumes expected by <code>laptop</code> already exist; the initialization service only creates the missing <code>/swap</code> subvolume and needs enough disk space for a 32 GiB swapfile.
 5. The Windows ESP PARTUUID matches the current machine, and the Windows ESP is not the Disko target.
 6. The <code>laptop</code> EDID override is only enabled on the matching Lenovo panel.
 7. Limine installs to the NixOS ESP and registers a UEFI boot entry.
 8. A bootable installer, full backup, and any necessary firmware or BitLocker recovery method are ready.
 
-### Select and validate a branch
+### Select and validate a target
 
 ~~~bash
 git clone https://github.com/luobolong/nixos-config.git
 cd nixos-config
 
-# Select one deployment target
-git switch master
-# or
-git switch laptop
-
 nix flake check
-nix build .#nixosConfigurations.nixos.config.system.build.toplevel --no-link
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
+# or
+nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
 ~~~
 
-If <code>hostname</code> was changed, replace <code>nixos</code> in this and later commands with the new Flake output name. Flakes only see files tracked by Git or added to its index. After creating a local configuration file, explicitly run <code>git add FILE_PATH</code> before validation.
+Flakes only see files tracked by Git or added to its index. After creating a local configuration file, explicitly run <code>git add FILE_PATH</code> before validation.
 
 ### Installation
 
@@ -187,9 +183,9 @@ nmtui
 test -d /sys/firmware/efi && echo UEFI || echo "Not booted in UEFI mode"
 ~~~
 
-#### master: install a fresh disk with Disko
+#### desktop: install a fresh disk with Disko
 
-> **Warning:** this procedure destroys the entire disk referenced by <code>hosts/nixos/disk-config.nix</code>. It cannot preserve an existing Windows installation on that disk. The current <code>master</code> setup assumes that the Windows ESP is on another disk that Disko will not touch.
+> **Warning:** this procedure destroys the entire disk referenced by <code>hosts/desktop/disk-config.nix</code>. It cannot preserve an existing Windows installation on that disk. The current <code>desktop</code> setup assumes that the Windows ESP is on another disk that Disko will not touch.
 
 1. Inspect stable device paths and repeatedly verify the target by capacity, model, and serial number:
 
@@ -198,40 +194,42 @@ test -d /sys/firmware/efi && echo UEFI || echo "Not booted in UEFI mode"
    lsblk -o PATH,SIZE,MODEL,SERIAL,FSTYPE,LABEL,PARTUUID,MOUNTPOINTS
    ~~~
 
-2. Replace <code>/dev/disk/by-id/CHANGE_ME</code> in <code>hosts/nixos/disk-config.nix</code> with the complete, verified by-id path. The default layout is a 2 GiB ESP and a Btrfs partition using the remaining space; a separate <code>@root/swap</code> subvolume lives at <code>/swap</code>, and NixOS automatically creates the 64 GiB <code>/swap/swapfile</code> on first boot or configuration switch.
+2. Replace <code>/dev/disk/by-id/CHANGE_ME</code> in <code>hosts/desktop/disk-config.nix</code> with the complete, verified by-id path. The default layout is a 2 GiB ESP and a Btrfs partition using the remaining space; a separate <code>@root/swap</code> subvolume lives at <code>/swap</code>, and NixOS automatically creates the 64 GiB <code>/swap/swapfile</code> on first boot or configuration switch.
 
 3. Review the configuration again, then run Disko in destroy, format, and mount mode:
 
    ~~~bash
    nix flake check
    sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- \
-     --mode destroy,format,mount ./hosts/nixos/disk-config.nix
+     --mode destroy,format,mount ./hosts/desktop/disk-config.nix
    findmnt -R /mnt
    ~~~
 
 4. Confirm that <code>/mnt</code>, <code>/mnt/nix</code>, <code>/mnt/home</code>, and <code>/mnt/boot</code> all come from the target disk, then install:
 
    ~~~bash
-   sudo nixos-install --flake .#nixos --no-root-passwd
+   sudo nixos-install --flake .#desktop --no-root-passwd
    sudo reboot
    ~~~
 
 The upstream quickstart also states that this procedure wipes the disk and does not support a dual-boot layout. Read the [Disko Quickstart](https://github.com/nix-community/disko/blob/master/docs/quickstart.md) before running it.
 
-To migrate an existing installation from a swap partition, run <code>sudo nixos-rebuild switch --flake .#nixos</code> to create the swap subvolume and file. This does not require rerunning Disko or deleting the old partition. The separate swap subvolume is excluded from Snapper root snapshots. After rebooting into the new configuration, systemd records the hibernation device and file offset automatically through the UEFI <code>HibernateLocation</code> variable, without a hardcoded <code>resume_offset</code>.
+To migrate an existing <code>desktop</code> installation from a swap partition, run <code>sudo nixos-rebuild switch --flake .#desktop</code> to create the swap subvolume and file. This does not require rerunning Disko or deleting the old partition. The separate swap subvolume is excluded from Snapper root snapshots. After rebooting into the new configuration, systemd records the hibernation device and file offset automatically through the UEFI <code>HibernateLocation</code> variable, without a hardcoded <code>resume_offset</code>.
 
-See the [swapfile and hibernation guide (Chinese)](docs/swapfile-hibernation.md) for this host's migration, resume verification, explicit-offset fallback, and rollback steps, including Secure Boot / lockdown checks and the old partition's disk space.
+See the [swapfile and hibernation guide (Chinese)](docs/swapfile-hibernation.md) for the <code>desktop</code> host's migration, resume verification, explicit-offset fallback, and rollback steps, including Secure Boot / lockdown checks and the old partition's disk space.
 
 #### laptop: install manually in free space beside Windows
 
-This branch does not run Disko. It assumes that Windows already uses UEFI/GPT and that only the following new partitions are created in previously unallocated space:
+This target does not run Disko. It assumes that Windows already uses UEFI/GPT and that only the following new partitions are created in previously unallocated space:
 
 | Partition | Size | Format/label | Purpose |
 |---|---:|---|---|
 | NixOS ESP | 2 GiB | FAT32, <code>NIXBOOT</code> | <code>/boot</code> and Limine boot files |
 | System | Remaining space | Btrfs, <code>nixos</code> | root, nix, and home subvolumes |
 
-1. Identify the target disk and create three new partitions only in the unallocated space released by Windows. Do not format the Windows ESP, MSR, system, or recovery partitions:
+Swap and hibernation use a 32 GiB <code>/swap/swapfile</code> in a separate <code>/swap</code> subvolume. NixOS creates it on first boot or configuration switch; no dedicated swap partition is needed.
+
+1. Identify the target disk and create two new partitions only in the unallocated space released by Windows. Do not format the Windows ESP, MSR, system, or recovery partitions:
 
    ~~~bash
    ls -l /dev/disk/by-id/
@@ -239,7 +237,7 @@ This branch does not run Disko. It assumes that Windows already uses UEFI/GPT an
    sudo cfdisk /dev/disk/by-id/DEVICE
    ~~~
 
-2. Format only the three newly created partitions, replacing the sample device names with their actual paths:
+2. Format only the two newly created partitions, replacing the sample device names with their actual paths:
 
    ~~~bash
    sudo mkfs.fat -F 32 -n NIXBOOT /dev/NEW_ESP
@@ -252,6 +250,7 @@ This branch does not run Disko. It assumes that Windows already uses UEFI/GPT an
    sudo mount -o subvolid=5 /dev/disk/by-label/nixos /mnt
    sudo btrfs subvolume create /mnt/@root
    sudo btrfs subvolume create /mnt/@root/.snapshots
+   sudo btrfs subvolume create /mnt/@root/swap
    sudo btrfs subvolume create /mnt/@nix
    sudo btrfs subvolume create /mnt/@home
    sudo btrfs subvolume create /mnt/@home/.snapshots
@@ -279,15 +278,17 @@ This branch does not run Disko. It assumes that Windows already uses UEFI/GPT an
    sudo umount /mnt/windows-esp
    ~~~
 
-6. Put that PARTUUID in <code>hosts/nixos/hardware-configuration.nix</code>. After verifying the labels and subvolumes, install:
+6. Put that PARTUUID in <code>hosts/laptop/hardware-configuration.nix</code>. After verifying the labels and subvolumes, install:
 
    ~~~bash
    ls -l /dev/disk/by-label/NIXBOOT
    ls -l /dev/disk/by-label/nixos
    sudo btrfs subvolume list /mnt
-   sudo nixos-install --flake .#nixos --no-root-passwd
+   sudo nixos-install --flake .#laptop --no-root-passwd
    sudo reboot
    ~~~
+
+For existing laptop installations, the new configuration stops managing the old swap partition. See the [laptop swapfile migration notes (Chinese)](docs/swapfile-hibernation.md#laptop-swapfile) for verification and hibernation steps. Switching configurations does not delete the old partition or expand Btrfs.
 
 On a fresh install whose firmware does not yet trust the local signing keys, leave Secure Boot off until you enroll them. A machine that already trusts those keys can keep its Secure Boot settings.
 
@@ -296,20 +297,24 @@ On a fresh install whose firmware does not yet trust the local signing keys, lea
 On an already running NixOS target:
 
 ~~~bash
-sudo nixos-rebuild switch --flake .#nixos
+sudo nixos-rebuild switch --flake .#desktop
+# or
+sudo nixos-rebuild switch --flake .#laptop
 ~~~
 
 To prepare the next boot without switching the running system:
 
 ~~~bash
-sudo nixos-rebuild boot --flake .#nixos
+sudo nixos-rebuild boot --flake .#desktop
+# or
+sudo nixos-rebuild boot --flake .#laptop
 ~~~
 
-Use <code>.#NEW_HOSTNAME</code> if the host name changed. Limine boots <code>NixOS</code> by default. Expand <code>NixOS (All generations)</code> to select a retained generation. <code>Windows Boot Manager</code> starts Windows from its own EFI partition.
+Limine boots <code>NixOS</code> by default. Expand <code>NixOS (All generations)</code> to select a retained generation. <code>Windows Boot Manager</code> starts Windows from its own EFI partition.
 
 ### Secure Boot
 
-The Limine installer uses the keys in <code>/var/lib/sbctl</code> to sign its EFI executable, which contains the hash of its boot configuration. An existing installation can reuse the same keys already trusted by firmware. To prepare the migration for the next boot, run <code>sudo nixos-rebuild boot --flake .#nixos</code>. Check the signature and firmware boot order:
+The Limine installer uses the keys in <code>/var/lib/sbctl</code> to sign its EFI executable, which contains the hash of its boot configuration. An existing installation can reuse the same keys already trusted by firmware. To prepare the migration for the next boot, run <code>sudo nixos-rebuild boot --flake .#desktop</code> (or <code>.#laptop</code>). Check the signature and firmware boot order:
 
 ~~~bash
 sudo sbctl verify
@@ -345,15 +350,17 @@ nix fmt
 # Run the full Flake check
 nix flake check
 
-# Build only the Home Manager generation
-nix build .#nixosConfigurations.nixos.config.home-manager.users.ben.home.activationPackage --no-link
+# Build only the Home Manager generation (desktop shown; use laptop for the laptop)
+nix build .#nixosConfigurations.desktop.config.home-manager.users.ben.home.activationPackage --no-link
 
 # Update nixpkgs and upstream flakes together; review flake.lock before committing
 nix flake update
-sudo nixos-rebuild switch --flake .#nixos
+sudo nixos-rebuild switch --flake .#desktop
+# or on the laptop:
+# sudo nixos-rebuild switch --flake .#laptop
 
 # Compare system closures
-nix build .#nixosConfigurations.nixos.config.system.build.toplevel
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel
 nvd diff /run/current-system result
 ~~~
 
@@ -417,7 +424,7 @@ Installed font families cover Inter, Source Serif, Noto CJK/Emoji, Sarasa Gothic
 | niri | <code>niri</code> | Settings, Wallpaper, Video Wallpaper, Active Window | Unified Taskbar |
 | Hyprland, Mango | <code>hyprland</code>, <code>mango</code> | Settings, Wallpaper, Video Wallpaper, Active Window | Workspaces |
 
-All bars end with Tray, Volume, Notifications, Clock, and Session. The clock uses <code>{:%m/%d %H:%M}</code>. Bitwarden, Keybind Cheatsheet, Lyrics, Umbriel Displays, and Umbriel Keybinds are also enabled by default. Home Manager installs the <code>bw</code> CLI for Bitwarden. Sign in separately to use it.
+Desktop bars end with Tray, Volume, Notifications, Clock, and Session using <code>{:%m/%d %H:%M}</code>; <code>laptop</code> bars use a compact layout ending with Tray, Network, Bluetooth, Volume, Battery, Notifications, Clock, and Session using <code>{:%H:%M}</code>. Bitwarden, Keybind Cheatsheet, Lyrics, Umbriel Displays, and Umbriel Keybinds are also enabled by default. Home Manager installs the <code>bw</code> CLI for Bitwarden. Sign in separately to use it.
 
 Settings saved in Noctalia take precedence. Use Reset on the relevant bar setting to restore the declared default. When upgrading, if <code>~/.local/state/noctalia/settings.toml</code> still has <code>[bar.default]</code> and no <code>[bar.umbriel]</code>, back up the file and rename that section to <code>[bar.umbriel]</code> to avoid a second bar.
 

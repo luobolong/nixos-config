@@ -15,8 +15,8 @@
 | 项目 | 当前值 |
 |---|---|
 | 架构 | <code>x86_64-linux</code> |
-| Flake 输出 | <code>nixosConfigurations.nixos</code> |
-| 主机名 | <code>nixos</code> |
+| Flake 输出 | <code>nixosConfigurations.desktop</code>、<code>nixosConfigurations.laptop</code> |
+| 主机名 | <code>nixos</code>（两台主机保持一致） |
 | 用户名 | <code>ben</code> |
 | Nixpkgs | <code>nixos-unstable</code> |
 | NixOS / Home Manager state version | <code>25.11</code> |
@@ -37,27 +37,21 @@
 - ChatGPT、DeepSeek Harness 和 OBS Bilibili 插件使用 nixpkgs；AudioMonitor 与弹幕 TUI 使用上游 flake，并集成 [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) 修复 QQ 的 Wayland 剪贴板、屏幕共享与截图。
 - 由 Noctalia 模板统一桌面、GTK3/GTK4、Kitty 与 Qt/KDE 配色，保留 Papirus Dark 图标与 Bibata 光标。
 
-### 分支模型
+### 多主机模型
 
-<code>master</code> 是带 Disko 的 AMD x86-64 基线配置；<code>laptop</code> 是当前 Lenovo 笔记本的设备专用配置。<code>master</code> 是 <code>laptop</code> 的祖先，通用改动应保持同步，设备差异保留在下表所列文件中。
+仓库在 <code>master</code> 分支上同时维护台式机与笔记本两套 Flake 输出（原有 <code>laptop</code> 分支已合并进来，仅保留作历史参考）。两台主机共用同一份 <code>flake.lock</code>、<code>modules/</code> 与大部分 <code>home/</code> 配置；系统主机名（<code>networking.hostName</code>）均保持为 <code>nixos</code>，仅通过 Flake 输出名 <code>desktop</code> 和 <code>laptop</code> 区分构建目标。
 
-| 范围 | <code>master</code> | <code>laptop</code> |
+| 范围 | <code>desktop</code>（台式机） | <code>laptop</code>（笔记本） |
 |---|---|---|
-| 用途 | 新磁盘部署基线 | 已安装的 Lenovo IdeaPad Pro 5 14APH8 |
-| 磁盘管理 | 引入 Disko，并将其加入 Flake、系统模块和维护工具 | 不引入 Disko，只声明现有文件系统 |
-| 磁盘布局 | 将 <code>/dev/disk/by-id/CHANGE_ME</code> 重新分区为 2 GiB ESP 和 Btrfs 系统分区，并创建独立的 <code>@root/swap</code> 子卷；NixOS 自动创建 64 GiB swapfile | 依赖已有 2 GiB <code>NIXBOOT</code>、32 GiB <code>nixos-swap</code> 与 <code>nixos</code> 标签；不会创建分区 |
-| Btrfs 子卷 | Disko 创建 <code>@root</code>、<code>@nix</code>、<code>@home</code> 及快照子卷 | 挂载已有 <code>@root</code>、<code>@nix</code>、<code>@home</code> |
+| 用途 | 带 Disko 的 AMD x86-64 台式机配置 | 已安装的 Lenovo IdeaPad Pro 5 14APH8 |
+| 磁盘管理 | 仅在 <code>desktop</code> 导入 Disko 模块并安装 <code>disko</code> 包 | 不引入 Disko，只声明现有文件系统 |
+| 磁盘布局 | 将 <code>/dev/disk/by-id/CHANGE_ME</code> 重新分区为 2 GiB ESP 和 Btrfs 系统分区，并创建独立的 <code>@root/swap</code> 子卷；NixOS 自动创建 64 GiB swapfile | 依赖已有 2 GiB <code>NIXBOOT</code> 与 <code>nixos</code> 标签；不创建分区，NixOS 自动创建 32 GiB swapfile |
+| Btrfs 子卷 | Disko 创建 <code>@root</code>、<code>@nix</code>、<code>@home</code> 及快照子卷 | 挂载已有 <code>@root</code>、<code>@nix</code>、<code>@home</code>，初始化服务补齐独立的 <code>@root/swap</code> 子卷 |
 | Windows 双启动 | Windows ESP 使用 PARTUUID <code>991a77db-c316-4f75-b9df-bc05e179a798</code>，并应位于不会被 Disko 清除的另一块磁盘上 | 同一 SSD 上的 Windows ESP 使用 <code>084dbc6c-e077-48f9-b6d5-ccd76d8f1d42</code> |
+| 副屏服务 | 启用 <code>turing-screen</code> 模块与服务 | 不引入 <code>turing-screen</code> |
 | 内置屏幕 | 无 EDID 覆盖 | 在 initrd 中加载校正 EDID，修复 2880×1800 面板的 120 Hz 模式 |
-| Noctalia 默认栏 | 根据当前桌面会话选择布局，所有显示器共用该布局 | 默认栏显示网络、蓝牙和电池，所有显示器使用默认布局 |
-| Flake 锁文件 | 包含 Disko 输入闭包 | 移除 Disko 输入闭包 |
-
-可用以下命令核对两个已提交分支的实际差异：
-
-~~~bash
-git diff --stat master...laptop
-git diff master...laptop -- flake.nix home/default.nix home/noctalia.nix hosts/nixos modules/core.nix
-~~~
+| Hyprland 输入 | <code>sensitivity = -0.25</code>、<code>scroll_factor = 0.5</code> | <code>sensitivity = 0.3</code>、<code>scroll_factor = 0.3</code> |
+| Noctalia 默认栏 | 按会话选择布局，时钟显示月日和时分 | 按会话选择紧凑布局，保留网络、蓝牙和电池，时钟只显示时分 |
 
 ### 仓库结构
 
@@ -66,11 +60,16 @@ git diff master...laptop -- flake.nix home/default.nix home/noctalia.nix hosts/n
 ├── .sops.yaml                        # GPG 与 Age 加密接收者规则
 ├── flake.nix                         # 输入、主机输出、检查与格式化器
 ├── flake.lock
-├── hosts/nixos/
-│   ├── default.nix                   # 主机模块入口和 Home Manager 接线
-│   ├── disk-config.nix               # 分支相关的磁盘布局或挂载
-│   ├── hardware-configuration.nix    # AMD 硬件、ESP 和笔记本 EDID
-│   └── lenovo-14aph8-edid.hex        # laptop 分支的校正 EDID
+├── hosts/
+│   ├── desktop/
+│   │   ├── default.nix               # 台式机入口、disko、turing-screen 与 Home Manager 接线
+│   │   ├── disk-config.nix           # Disko 磁盘布局
+│   │   └── hardware-configuration.nix # 台式机 AMD 硬件、64 GiB swapfile 与 ESP
+│   └── laptop/
+│       ├── default.nix               # 笔记本入口与 Home Manager 接线
+│       ├── disk-config.nix           # 现有分区挂载声明
+│       ├── hardware-configuration.nix # 笔记本 AMD 硬件、32 GiB swapfile、ESP 与 EDID
+│       └── lenovo-14aph8-edid.hex    # 笔记本校正 EDID
 ├── modules/
 │   ├── core.nix                      # 用户、Nix、内核、SSH 和系统工具
 │   ├── desktop.nix                   # Wayland 会话、音频、蓝牙、输入法和字体
@@ -116,10 +115,10 @@ let
 in
 ~~~
 
-- <code>hostname</code> 同时决定 <code>networking.hostName</code> 和 Flake 输出名。改为 <code>my-host</code> 后，安装与重建目标也要改为 <code>.#my-host</code>。
-- <code>hosts/nixos</code> 是固定的源码目录名，不会随主机名自动变化，也不需要仅因修改主机名而重命名。
+- <code>hostname</code> 决定 <code>networking.hostName</code>（两台机器均为 <code>nixos</code>），Flake 输出名则分别为 <code>desktop</code> 和 <code>laptop</code>。构建与部署时通过 <code>.#desktop</code> 或 <code>.#laptop</code> 区分目标。
+- <code>hosts/desktop</code> 与 <code>hosts/laptop</code> 分别是台式机和笔记本的源码目录，不会随主机名自动变化。
 - <code>username</code> 会传给 NixOS 用户和 Home Manager 配置。修改后，还应检查 <code>home/default.nix</code> 中的 Git 姓名、邮箱、签名密钥及其他个人设置。
-- 文档里的 <code>ben</code> 和 <code>nixos</code> 命令示例都要替换成新值。
+- 文档里的 <code>ben</code>、<code>desktop</code>、<code>laptop</code> 命令示例都要按实际情况替换。
 
 #### 账户与密码
 
@@ -133,13 +132,13 @@ nix shell nixpkgs#mkpasswd -c mkpasswd -m sha-512
 
 #### CPU、显卡与笔记本面板
 
-<code>hosts/nixos/hardware-configuration.nix</code> 假定 AMD CPU 与 AMDGPU：启用了 <code>kvm-amd</code>、AMD 微码、AMDGPU initrd KMS 以及 32 位图形支持。Intel、NVIDIA 或不同硬件必须据实调整。
+<code>hosts/desktop/hardware-configuration.nix</code> 与 <code>hosts/laptop/hardware-configuration.nix</code> 假定 AMD CPU 与 AMDGPU：启用了 <code>kvm-amd</code>、AMD 微码、AMDGPU initrd KMS 以及 32 位图形支持。Intel、NVIDIA 或不同硬件必须据实调整。
 
-<code>laptop</code> 分支额外加载 Lenovo IdeaPad Pro 5 14APH8 的校正 EDID。只有对应的 2880×1800 面板需要这组设置；其他设备应移除 EDID 固件构建、<code>drm.edid_firmware</code> 内核参数和相关固件路径。
+<code>laptop</code> 目标额外加载 Lenovo IdeaPad Pro 5 14APH8 的校正 EDID。只有对应的 2880×1800 面板需要这组设置；其他设备应移除 EDID 固件构建、<code>drm.edid_firmware</code> 内核参数和相关固件路径。
 
 #### Windows ESP
 
-Limine 通过 Windows ESP 的 GPT PARTUUID 定位 Windows Boot Manager。用以下命令确认实际值，再修改 <code>hosts/nixos/hardware-configuration.nix</code> 中的 <code>boot.loader.limine.windowsEfiPartuuid</code>：
+Limine 通过 Windows ESP 的 GPT PARTUUID 定位 Windows Boot Manager。用以下命令确认实际值，再修改对应主机的 <code>hardware-configuration.nix</code> 中的 <code>boot.loader.limine.windowsEfiPartuuid</code>：
 
 ~~~bash
 lsblk -o PATH,SIZE,FSTYPE,LABEL,PARTUUID,PARTLABEL,MOUNTPOINTS
@@ -153,29 +152,26 @@ lsblk -o PATH,SIZE,FSTYPE,LABEL,PARTUUID,PARTLABEL,MOUNTPOINTS
 
 1. 已替换默认密码哈希，并审阅主机名、用户名、Git 身份和 sops 接收者。
 2. OpenSSH 已启用，而防火墙被关闭；目标网络和 SSH 认证策略必须可接受。
-3. <code>master</code> 的 Disko 设备不再是 <code>/dev/disk/by-id/CHANGE_ME</code>，且确认目标磁盘允许被完全清除。
-4. <code>laptop</code> 的磁盘标签和 Btrfs 子卷都已存在；此分支不会创建它们。
+3. <code>desktop</code> 的 Disko 设备不再是 <code>/dev/disk/by-id/CHANGE_ME</code>，且确认目标磁盘允许被完全清除。
+4. <code>laptop</code> 的磁盘标签和根、nix、home 子卷都已存在；初始化服务只补齐 <code>/swap</code> 子卷，并需要足够的磁盘空间创建 32 GiB swapfile。
 5. Windows ESP PARTUUID 与当前机器一致，Windows ESP 没有被误选为 Disko 目标。
 6. 仅在匹配的 Lenovo 面板上启用 <code>laptop</code> EDID 覆盖。
 7. Limine 会安装到 NixOS 的 ESP，并注册 UEFI 启动项。
 8. 已准备可启动安装介质、完整备份，以及必要时的固件/BitLocker 恢复手段。
 
-### 选择与验证分支
+### 选择与验证目标
 
 ~~~bash
 git clone https://github.com/luobolong/nixos-config.git
 cd nixos-config
 
-# 选择一种部署目标
-git switch master
-# 或
-git switch laptop
-
 nix flake check
-nix build .#nixosConfigurations.nixos.config.system.build.toplevel --no-link
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
+# 或
+nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
 ~~~
 
-如果修改了 <code>hostname</code>，把上面和后续命令中的 <code>nixos</code> 替换为新的 Flake 输出名。Flake 只会读取 Git 已跟踪或已加入索引的新文件；新增本地配置文件后，应明确执行 <code>git add 文件路径</code> 再验证。
+Flake 只会读取 Git 已跟踪或已加入索引的新文件；新增本地配置文件后，应明确执行 <code>git add 文件路径</code> 再验证。
 
 ### 安装步骤
 
@@ -187,9 +183,9 @@ nmtui
 test -d /sys/firmware/efi && echo UEFI || echo "不是 UEFI 模式"
 ~~~
 
-#### master：使用 Disko 安装到新磁盘
+#### desktop：使用 Disko 安装到新磁盘
 
-> **警告：** 此流程会销毁 <code>hosts/nixos/disk-config.nix</code> 指向的整块磁盘。它不适用于在同一磁盘上保留现有 Windows 分区。当前 <code>master</code> 假定 Windows ESP 位于另一块不会被 Disko 操作的磁盘。
+> **警告：** 此流程会销毁 <code>hosts/desktop/disk-config.nix</code> 指向的整块磁盘。它不适用于在同一磁盘上保留现有 Windows 分区。当前 <code>desktop</code> 假定 Windows ESP 位于另一块不会被 Disko 操作的磁盘。
 
 1. 查看稳定设备路径，按容量、型号和序列号反复确认目标磁盘：
 
@@ -198,40 +194,42 @@ test -d /sys/firmware/efi && echo UEFI || echo "不是 UEFI 模式"
    lsblk -o PATH,SIZE,MODEL,SERIAL,FSTYPE,LABEL,PARTUUID,MOUNTPOINTS
    ~~~
 
-2. 把 <code>hosts/nixos/disk-config.nix</code> 中的 <code>/dev/disk/by-id/CHANGE_ME</code> 改成确认过的完整 by-id 路径。默认布局是 2 GiB ESP，以及使用其余空间的 Btrfs 分区；独立的 <code>@root/swap</code> 子卷位于 <code>/swap</code>，NixOS 在首次启动或切换配置时自动创建 64 GiB 的 <code>/swap/swapfile</code>。
+2. 把 <code>hosts/desktop/disk-config.nix</code> 中的 <code>/dev/disk/by-id/CHANGE_ME</code> 改成确认过的完整 by-id 路径。默认布局是 2 GiB ESP，以及使用其余空间的 Btrfs 分区；独立的 <code>@root/swap</code> 子卷位于 <code>/swap</code>，NixOS 在首次启动或切换配置时自动创建 64 GiB 的 <code>/swap/swapfile</code>。
 
 3. 再次检查配置，然后执行 Disko 的销毁、格式化与挂载模式：
 
    ~~~bash
    nix flake check
    sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- \
-     --mode destroy,format,mount ./hosts/nixos/disk-config.nix
+     --mode destroy,format,mount ./hosts/desktop/disk-config.nix
    findmnt -R /mnt
    ~~~
 
 4. 确认 <code>/mnt</code>、<code>/mnt/nix</code>、<code>/mnt/home</code> 和 <code>/mnt/boot</code> 均来自目标磁盘后安装：
 
    ~~~bash
-   sudo nixos-install --flake .#nixos --no-root-passwd
+   sudo nixos-install --flake .#desktop --no-root-passwd
    sudo reboot
    ~~~
 
 Disko 的上游 Quickstart 同样明确说明该流程会擦除磁盘，且不支持双启动布局；执行前请阅读 [Disko Quickstart](https://github.com/nix-community/disko/blob/master/docs/quickstart.md)。
 
-已有安装从 swap 分区迁移时，直接运行 <code>sudo nixos-rebuild switch --flake .#nixos</code> 即可创建 swap 子卷和文件；无需重新运行 Disko，也不会删除旧分区。独立的 swap 子卷不会进入 Snapper 根快照。重启到新配置后，systemd 通过 UEFI 的 <code>HibernateLocation</code> 自动记录休眠设备和文件偏移，无需硬编码 <code>resume_offset</code>。
+<code>desktop</code> 的已有安装从 swap 分区迁移时，直接运行 <code>sudo nixos-rebuild switch --flake .#desktop</code> 即可创建 swap 子卷和文件；无需重新运行 Disko，也不会删除旧分区。独立的 swap 子卷不会进入 Snapper 根快照。重启到新配置后，systemd 通过 UEFI 的 <code>HibernateLocation</code> 自动记录休眠设备和文件偏移，无需硬编码 <code>resume_offset</code>。
 
-本机的完整迁移、休眠验证、显式 offset 备用配置及回退步骤见 [swapfile 与休眠教程](docs/swapfile-hibernation.md)。教程也说明了 Secure Boot / lockdown 检查和旧分区空间的处理。
+<code>desktop</code> 台式机的完整迁移、休眠验证、显式 offset 备用配置及回退步骤见 [swapfile 与休眠教程](docs/swapfile-hibernation.md)。教程也说明了 Secure Boot / lockdown 检查和旧分区空间的处理。
 
 #### laptop：在 Windows 磁盘的空闲空间中手工安装
 
-此分支不会运行 Disko。它假定 Windows 已使用 UEFI/GPT，并只在预留的未分配空间中新增以下分区：
+此目标不会运行 Disko。它假定 Windows 已使用 UEFI/GPT，并只在预留的未分配空间中新增以下分区：
 
 | 分区 | 大小 | 格式/标签 | 用途 |
 |---|---:|---|---|
 | NixOS ESP | 2 GiB | FAT32，<code>NIXBOOT</code> | <code>/boot</code> 与 Limine 启动文件 |
 | 系统分区 | 剩余空间 | Btrfs，<code>nixos</code> | root、nix、home 子卷 |
 
-1. 找出目标磁盘，在 Windows 已释放的空闲空间中创建三个新分区。不要格式化 Windows ESP、MSR、系统或恢复分区：
+交换与休眠使用独立 <code>/swap</code> 子卷中的 32 GiB <code>/swap/swapfile</code>，由 NixOS 在首次启动或配置切换时自动创建，无需单独的 swap 分区。
+
+1. 找出目标磁盘，在 Windows 已释放的空闲空间中创建两个新分区。不要格式化 Windows ESP、MSR、系统或恢复分区：
 
    ~~~bash
    ls -l /dev/disk/by-id/
@@ -239,7 +237,7 @@ Disko 的上游 Quickstart 同样明确说明该流程会擦除磁盘，且不�
    sudo cfdisk /dev/disk/by-id/DEVICE
    ~~~
 
-2. 只格式化刚创建的三个新分区，把示例设备名替换为实际路径：
+2. 只格式化刚创建的两个新分区，把示例设备名替换为实际路径：
 
    ~~~bash
    sudo mkfs.fat -F 32 -n NIXBOOT /dev/NEW_ESP
@@ -252,6 +250,7 @@ Disko 的上游 Quickstart 同样明确说明该流程会擦除磁盘，且不�
    sudo mount -o subvolid=5 /dev/disk/by-label/nixos /mnt
    sudo btrfs subvolume create /mnt/@root
    sudo btrfs subvolume create /mnt/@root/.snapshots
+   sudo btrfs subvolume create /mnt/@root/swap
    sudo btrfs subvolume create /mnt/@nix
    sudo btrfs subvolume create /mnt/@home
    sudo btrfs subvolume create /mnt/@home/.snapshots
@@ -279,15 +278,17 @@ Disko 的上游 Quickstart 同样明确说明该流程会擦除磁盘，且不�
    sudo umount /mnt/windows-esp
    ~~~
 
-6. 将得到的 PARTUUID 写入 <code>hosts/nixos/hardware-configuration.nix</code>，确认标签和子卷无误后安装：
+6. 将得到的 PARTUUID 写入 <code>hosts/laptop/hardware-configuration.nix</code>，确认标签和子卷无误后安装：
 
    ~~~bash
    ls -l /dev/disk/by-label/NIXBOOT
    ls -l /dev/disk/by-label/nixos
    sudo btrfs subvolume list /mnt
-   sudo nixos-install --flake .#nixos --no-root-passwd
+   sudo nixos-install --flake .#laptop --no-root-passwd
    sudo reboot
    ~~~
+
+已有笔记本安装应用新配置后，旧 swap 分区不再由配置启用。验证命令与休眠步骤见 [笔记本 swapfile 迁移说明](docs/swapfile-hibernation.md#laptop-swapfile)。配置切换不会删除磁盘上的旧分区或自动扩容 Btrfs。
 
 全新安装且固件尚未信任本机签名密钥时，保持 Secure Boot 关闭直到手动注册密钥。已有受信任密钥的机器可沿用当前设置。
 
@@ -296,20 +297,24 @@ Disko 的上游 Quickstart 同样明确说明该流程会擦除磁盘，且不�
 在已经运行 NixOS 的目标机器上：
 
 ~~~bash
-sudo nixos-rebuild switch --flake .#nixos
+sudo nixos-rebuild switch --flake .#desktop
+# 或
+sudo nixos-rebuild switch --flake .#laptop
 ~~~
 
 如果只想生成下一次启动使用的系统，而不立即切换：
 
 ~~~bash
-sudo nixos-rebuild boot --flake .#nixos
+sudo nixos-rebuild boot --flake .#desktop
+# 或
+sudo nixos-rebuild boot --flake .#laptop
 ~~~
 
-如果主机名已修改，请使用对应的 <code>.#新主机名</code>。Limine 菜单默认启动 <code>NixOS</code>。<code>NixOS (All generations)</code> 默认折叠，展开后可以选择保留的代次。<code>Windows Boot Manager</code> 从 Windows 自己的 EFI 分区启动。
+Limine 菜单默认启动 <code>NixOS</code>。<code>NixOS (All generations)</code> 默认折叠，展开后可以选择保留的代次。<code>Windows Boot Manager</code> 从 Windows 自己的 EFI 分区启动。
 
 ### Secure Boot
 
-Limine 安装时使用 <code>/var/lib/sbctl</code> 中的密钥签名，并将启动配置的哈希写入已签名的 EFI 文件。迁移时可以沿用固件已信任的 sbctl 密钥，保留当前的 Secure Boot 设置。首次迁移可用 <code>sudo nixos-rebuild boot --flake .#nixos</code> 安装下一次启动使用的配置。检查签名和固件启动顺序：
+Limine 安装时使用 <code>/var/lib/sbctl</code> 中的密钥签名，并将启动配置的哈希写入已签名的 EFI 文件。迁移时可以沿用固件已信任的 sbctl 密钥，保留当前的 Secure Boot 设置。首次迁移可用 <code>sudo nixos-rebuild boot --flake .#desktop</code>（或 <code>.#laptop</code>）安装下一次启动使用的配置。检查签名和固件启动顺序：
 
 ~~~bash
 sudo sbctl verify
@@ -345,15 +350,17 @@ nix fmt
 # 完整 Flake 检查
 nix flake check
 
-# 只验证 Home Manager 生成
-nix build .#nixosConfigurations.nixos.config.home-manager.users.ben.home.activationPackage --no-link
+# 只验证 Home Manager 生成（以 desktop 为例，笔记本替换为 laptop）
+nix build .#nixosConfigurations.desktop.config.home-manager.users.ben.home.activationPackage --no-link
 
 # 统一更新 nixpkgs 和上游 flake；提交前应审阅 flake.lock
 nix flake update
-sudo nixos-rebuild switch --flake .#nixos
+sudo nixos-rebuild switch --flake .#desktop
+# 或在笔记本上：
+# sudo nixos-rebuild switch --flake .#laptop
 
 # 查看新旧系统闭包差异
-nix build .#nixosConfigurations.nixos.config.system.build.toplevel
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel
 nvd diff /run/current-system result
 ~~~
 
@@ -417,7 +424,7 @@ Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅�
 | niri | <code>niri</code> | Settings、Wallpaper、Video Wallpaper、Active Window | Unified Taskbar |
 | Hyprland、Mango | <code>hyprland</code>、<code>mango</code> | Settings、Wallpaper、Video Wallpaper、Active Window | Workspaces |
 
-右侧依次为 Tray、Volume、Notifications、Clock、Session，时钟格式为 <code>{:%m/%d %H:%M}</code>。另默认启用 Bitwarden、Keybind Cheatsheet、Lyrics、Umbriel Displays 和 Umbriel Keybinds。Home Manager 安装 Bitwarden 所需的 <code>bw</code>，账户需自行登录。
+右侧默认依次为 Tray、Volume、Notifications、Clock、Session，时钟格式为 <code>{:%m/%d %H:%M}</code>；<code>laptop</code> 使用紧凑布局，右侧依次为 Tray、Network、Bluetooth、Volume、Battery、Notifications、Clock、Session，时钟格式为 <code>{:%H:%M}</code>。另默认启用 Bitwarden、Keybind Cheatsheet、Lyrics、Umbriel Displays 和 Umbriel Keybinds。Home Manager 安装 Bitwarden 所需的 <code>bw</code>，账户需自行登录。
 
 Noctalia 界面保存的设置优先，使用对应栏的 Reset 可恢复声明式默认值。从旧版升级时，如果 <code>~/.local/state/noctalia/settings.toml</code> 仍有 <code>[bar.default]</code> 且尚无 <code>[bar.umbriel]</code>，先备份文件，再将旧节名改成 <code>[bar.umbriel]</code>，避免出现第二条栏。
 

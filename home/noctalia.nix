@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  isLaptop,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # Keep the bar transparent and unblurred. Attached panels manage their own blur.
   commonBar = {
@@ -8,7 +13,7 @@ let
     capsule_border = "outline_variant";
     capsule_foreground = "#FFFFFF";
     capsule_opacity = 0.3;
-    capsule_padding = 10.0;
+    capsule_padding = if isLaptop then 7.0 else 10.0;
     capsule_radius = 80;
     capsule_thickness = 1.0;
     color = "#FFFFFF";
@@ -16,18 +21,38 @@ let
     hover_highlight = true;
     panel_overlap = -2;
     font_family = "JetBrainsMono Nerd Font";
-    margin_ends = 14;
+    margin_ends = if isLaptop then 0 else 14;
     margin_edge = 5;
     scale = 1.1;
     shadow = false;
     thickness = 26;
-    end = [
-      "tray"
-      "volume"
-      "notifications"
-      "clock"
-      "session"
-    ];
+    end =
+      if isLaptop then
+        [
+          "tray"
+          "network"
+          "bluetooth"
+          "volume"
+          "battery"
+          "notifications"
+          "clock"
+          "session"
+        ]
+      else
+        [
+          "tray"
+          "volume"
+          "notifications"
+          "clock"
+          "session"
+        ];
+  }
+  // lib.optionalAttrs isLaptop {
+    capsule_border_width = 0.5;
+    font_scale = 0.9;
+    margin_opposite_edge = 0;
+    padding = 8;
+    widget_spacing = 3;
   };
   start = [
     "settings"
@@ -159,6 +184,9 @@ in
           font_scale = 1.25;
           scale = 0.7;
           workspace_label_mode = "initial";
+        }
+        // lib.optionalAttrs isLaptop {
+          max_width = 600;
         };
         bar = {
           type = "samxu29/umbriel-scratchpad:bar";
@@ -168,13 +196,17 @@ in
           show_label = false;
           single_icon_per_app = true;
         };
-        clock.format = "{:%m/%d %H:%M}";
+        clock.format = if isLaptop then "{:%H:%M}" else "{:%m/%d %H:%M}";
         workspaces = {
           capsule_border_width = 0.5;
           hide_when_empty = true;
           inactive_pill_size = 1.15;
           scale = 1.05;
         };
+      }
+      // lib.optionalAttrs isLaptop {
+        active_window.max_length = 200;
+        network.show_label = false;
       };
     };
   };
