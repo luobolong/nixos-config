@@ -86,7 +86,7 @@ window-rule {
 
 // Catppuccin glass effect, corresponding to window_rule in hyprland.lua.
 window-rule {
-    match app-id=r#"^(kitty|org\.kde\.dolphin)$"#
+    match app-id=r#"^(kitty|org\.kde\.dolphin|dev\.noctalia\.luciole)$"#
     opacity 0.90
     background-effect {
         // Reuse the blurred wallpaper for better performance and stability.

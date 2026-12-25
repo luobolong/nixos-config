@@ -168,15 +168,15 @@ enabled = false
 
 # ==============================================================================
 # Window rules
-# Catppuccin glass effect for Kitty and Dolphin, matching Hyprland and Mango.
+# Catppuccin glass effect for Kitty, Dolphin, and Luciole, matching Hyprland and Mango.
 [[window_rule]]
-match.app_id = "^(kitty|org[.]kde[.]dolphin)$"
+match.app_id = "^(kitty|org[.]kde[.]dolphin|dev[.]noctalia[.]luciole)$"
 match.is_focused = true
 opacity = 0.90
 blur = true
 
 [[window_rule]]
-match.app_id = "^(kitty|org[.]kde[.]dolphin)$"
+match.app_id = "^(kitty|org[.]kde[.]dolphin|dev[.]noctalia[.]luciole)$"
 match.is_focused = false
 opacity = 0.78
 blur = true

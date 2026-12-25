@@ -161,11 +161,11 @@ hl.gesture({
   end,
 })
 
--- Catppuccin glass treatment for Kitty and Dolphin. The first value is used
+-- Catppuccin glass treatment for Kitty, Dolphin, and Luciole. The first value is used
 -- while focused, the second while unfocused, and fullscreen stays opaque.
 hl.window_rule({
   name = "catppuccin-glass-apps",
-  match = { class = "^(kitty|org[.]kde[.]dolphin)$" },
+  match = { class = "^(kitty|org[.]kde[.]dolphin|dev[.]noctalia[.]luciole)$" },
   opacity = "0.90 override 0.78 override 1.0 override",
   no_blur = false,
 })

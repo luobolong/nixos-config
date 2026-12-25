@@ -579,7 +579,7 @@ Hyprland、niri、Mango 和 Umbriel 共用 <code>screenshot</code> 脚本，按�
 
 Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、<code>mango</code>、<code>umbriel</code> 桌面模板，以及 <code>gtk3</code>、<code>gtk4</code>、<code>kitty</code>、<code>qt</code>、<code>kcolorscheme</code>、<code>luciole</code>、<code>btop</code> 应用模板默认开启，仅选择当前安装的应用和桌面。<code>noctalia-templates.nix</code> 仅提供默认值，Noctalia 界面保存的设置优先，不会在启动、重建或设置变化时自动恢复开关。Mango 显式设置 <code>auto_reload_config=1</code>，读取可写的 <code>~/.config/mango/noctalia.conf</code>，主题更新会自动重载，无需 Noctalia 修改受管理的主配置。模板机制见 [Noctalia 官方 Mango 文档](https://docs.noctalia.dev/noctalia/templates/official/mango/)。
 
-默认所有标签使用半屏宽滚动布局，延续 niri 的 1/3、1/2、2/3 预设列宽，并加入整屏列宽。每个标签分别保留布局，<code>Super + Space</code> 在滚动、主从、居中主从、单窗标签页、网格与螺旋布局间轮换。外观沿用 10px 圆角、2px 边框、5/10px 间距、Kitty/Dolphin 透明效果及 Noctalia 动态配色。
+默认所有标签使用半屏宽滚动布局，延续 niri 的 1/3、1/2、2/3 预设列宽，并加入整屏列宽。每个标签分别保留布局，<code>Super + Space</code> 在滚动、主从、居中主从、单窗标签页、网格与螺旋布局间轮换。外观沿用 10px 圆角、2px 边框、5/10px 间距、Kitty/Dolphin/Luciole 透明效果及 Noctalia 动态配色。
 
 | 快捷键 | 动作 |
 | --- | --- |
@@ -620,7 +620,7 @@ Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、
 
 使用锁定的 nixpkgs 中的 Umbriel 1.1.0（以及配套的 <code>xdg-desktop-portal-umbriel</code>），无需额外 Flake 输入。在 Noctalia Greeter 选择 **Umbriel** 登录。Umbriel 通过自带的 <code>umbriel.service</code> 与 <code>umbriel-session.target</code> 管理 <code>graphical-session.target</code>，自动拉起 Noctalia、Fcitx5、认证代理和桌面门户，并支持 TOML 配置热重载。
 
-Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.toml</code> 将 <code>noctalia.toml</code> 置于 <code>[include.optional]</code> 末尾且不在主配置中硬编码颜色表，Noctalia 的应用钩子可直接识别并保持受管理主配置只读；撤销钩子仅清空可写的 <code>~/.config/umbriel/noctalia.toml</code>。外观沿用 10px 圆角、2px 边框、4 次模糊（浮动窗口启用实时底层模糊 <code>blur_optimized = false</code>，平铺窗口与总览保持壁纸缓存优化）、Kitty/Dolphin 透明玻璃效果、Noctalia 透明栏去模糊规则，并仅在 <code>stacking</code> 布局中自动显示服务端标题栏（按钮保持圆形，不受 <code>Super + Shift + G</code> 归零圆角影响）；配套的 <code>umbriel-stacking-focus.service</code> 会在聚焦工作区处于 <code>stacking</code> 布局时自动将 <code>input.focus.follows_mouse</code> 切为 <code>"off"</code>（点击激活并置顶），切回平铺布局时恢复 <code>"sloppy"</code>；<code>Super + Shift + G</code>（<code>toggle-gaps</code>）重载后会自动恢复当前工作区的运行时布局。
+Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.toml</code> 将 <code>noctalia.toml</code> 置于 <code>[include.optional]</code> 末尾且不在主配置中硬编码颜色表，Noctalia 的应用钩子可直接识别并保持受管理主配置只读；撤销钩子仅清空可写的 <code>~/.config/umbriel/noctalia.toml</code>。外观沿用 10px 圆角、2px 边框、4 次模糊（浮动窗口启用实时底层模糊 <code>blur_optimized = false</code>，平铺窗口与总览保持壁纸缓存优化）、Kitty/Dolphin/Luciole 透明玻璃效果、Noctalia 透明栏去模糊规则，并仅在 <code>stacking</code> 布局中自动显示服务端标题栏（按钮保持圆形，不受 <code>Super + Shift + G</code> 归零圆角影响）；配套的 <code>umbriel-stacking-focus.service</code> 会在聚焦工作区处于 <code>stacking</code> 布局时自动将 <code>input.focus.follows_mouse</code> 切为 <code>"off"</code>（点击激活并置顶），切回平铺布局时恢复 <code>"sloppy"</code>；<code>Super + Shift + G</code>（<code>toggle-gaps</code>）重载后会自动恢复当前工作区的运行时布局。
 
 常用快捷键与 Hyprland 和 niri 保持一致。Umbriel 还支持四种工作区布局、双总览、标签组、命名暂存区、窗口内全屏、浮动窗口最小化和屏幕缩放。
 
