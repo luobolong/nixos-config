@@ -9,24 +9,6 @@
 }:
 let
   extraPackages = import ../packages { inherit inputs pkgs; };
-  dolphinUiStyle = pkgs.writeText "dolphin-ui.qss" ''
-    QWidget {
-      font-size: 9pt;
-    }
-
-    QDockWidget#placesDock {
-      min-height: 350px;
-    }
-  '';
-  dolphin = pkgs.symlinkJoin {
-    name = "dolphin-compact";
-    paths = [ pkgs.kdePackages.dolphin ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    postBuild = ''
-      wrapProgram "$out/bin/dolphin" \
-        --add-flags "-stylesheet ${dolphinUiStyle}"
-    '';
-  };
   # Electron falls back to XWayland unless the ozone platform is forced. The
   # NIXOS_OZONE_WL switch only reaches terminals here, not applications started
   # by the compositor, so the launchers carry the Wayland flags themselves.
@@ -130,13 +112,10 @@ in
       discord
       telegram-desktop
       cc-switch
-      dolphin
       luciole
       kdePackages.okular
       kdePackages.gwenview
       kdePackages.ark
-      kdePackages.baloo-widgets
-      kdePackages.ffmpegthumbs
       kdePackages.kio-extras
       firefox
       localsend
@@ -399,55 +378,10 @@ in
     builtins.readFile ./scripts/markdown-preview.lua
   );
 
-  # Ensure org.freedesktop.FileManager1 activates Luciole instead of Dolphin
-  # (also in user profile) or Nautilus (pulled in by Niri's portal stack).
+  # Ensure org.freedesktop.FileManager1 activates Luciole instead of Nautilus
+  # (pulled in by Niri's portal stack).
   xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".source =
     "${pkgs.luciole}/share/dbus-1/services/dev.noctalia.luciole.FileManager1.service";
-
-  # Mirror HyDE's compact Dolphin layout.
-  xdg.configFile."dolphinrc".text = ''
-    MenuBar=Disabled
-
-    [General]
-    ShowSelectionToggle=false
-    ShowStatusBar=false
-
-    [IconsMode]
-    MaximumTextLines=1
-    PreviewSize=112
-
-    [InformationPanel]
-    dateFormat=ShortFormat
-
-    [KFileDialog Settings]
-    Places Icons Auto-resize=false
-    Places Icons Static Size=16
-
-    [MainWindow]
-    MenuBar=Disabled
-    ToolBarsMovable=Disabled
-
-    [MainWindow][Toolbar mainToolBar]
-    IconSize=16
-    ToolButtonStyle=IconOnly
-
-    [PlacesPanel]
-    IconSize=16
-
-    [Toolbar mainToolBar]
-    ToolButtonStyle=IconOnly
-  '';
-
-  # Dolphin stores dock placement and visibility separately from dolphinrc.
-  # Keep the Places and Information panels on the right, with the unavailable
-  # Konsole terminal panel hidden.
-  xdg.stateFile."dolphinstaterc" = {
-    force = true;
-    text = ''
-      [State]
-      State=AAAA/wAAAAD9AAAAAwAAAAAAAACTAAAD4PwCAAAAAfsAAAAWAGYAbwBsAGQAZQByAHMARABvAGMAawAAAAAA/////wAAAAAA////AAAAAQAAALUAAAJy/AIAAAAC+wAAABQAcABsAGEAYwBlAHMARABvAGMAawEAAAAAAAAA+gAAAEEA////+wAAABAAaQBuAGYAbwBEAG8AYwBrAQAAAQEAAAFxAAAA1wD///8AAAADAAAFXgAAATv8AQAAAAH7AAAAGAB0AGUAcgBtAGkAbgBhAGwARABvAGMAawAAAAAAAAAFXgAAAI0A////AAAEogAAAnIAAAAEAAAABAAAAAgAAAAI/AAAAAEAAAABAAAAAQAAABYAbQBhAGkAbgBUAG8AbwBsAEIAYQByAwAAAAD/////AAAAAAAAAAA=
-    '';
-  };
 
   xdg.configFile."satty/config.toml".text = ''
     [general]
@@ -555,8 +489,8 @@ in
     force = true;
   };
 
-  # Dolphin delegates removable and secondary-drive mounts to UDisks2, which
-  # needs a PolicyKit authentication agent in the graphical user session.
+  # Removable and secondary-drive mounts delegate to UDisks2, which needs a
+  # PolicyKit authentication agent in the graphical user session.
   services.hyprpolkitagent.enable = true;
   services.mako.enable = false;
   services.gpg-agent = {
