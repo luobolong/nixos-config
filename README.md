@@ -366,7 +366,7 @@ nvd diff /run/current-system result
 
 Codex 和 ChatGPT 的 Tectonic 辅助程序 在锁定的 nixpkgs 中已自带所需的系统库，官方缓存也提供构建产物，因此不再覆盖，直接二进制替换。CC Switch 3.16.5 仍缺少 rusqlite 需要的系统 SQLite，构建会以 `cannot find -lsqlite3` 失败且没有缓存产物，所以 `modules/core.nix` 只保留这一处依赖补丁；nixpkgs 补齐后即可删除。AudioMonitor 上游 flake 仍调用已删除的图标生成脚本，因此保留一处安装修正。截图拖动阈值、只读配置下的 Noctalia 模板钩子、Mango 会话及门户处理仍有实际用途；它们属于当前功能所需的配置，不能仅因使用了覆盖或脚本就删除。Spotify 与 ChatGPT 桌面版基于 Electron，而 <code>NIXOS_OZONE_WL</code> 在此环境只覆盖登录 shell，因此二者的启动包装显式传入 Wayland ozone 参数，避免回退到 XWayland。
 
-系统每周清理超过 7 天的旧 Nix store 代次并执行 store 优化。Snapper 的 <code>root</code>（<code>/</code>）和 <code>home</code>（<code>/home</code>）配置在 <code>modules/snapper.nix</code> 中定义，关闭自动创建和所有自动清理算法，不设置快照保留数量策略。时间线和清理定时器不随系统启动，开机快照和自动备份任务也不启用；快照创建和删除由用户通过 Btrfs Assistant 或 Snapper 手动操作。若修改了用户名或主机名，请同步替换上述属性路径。
+系统已关闭自动 Nix 垃圾回收，但仍每周执行 store 优化。Snapper 的 <code>root</code>（<code>/</code>）和 <code>home</code>（<code>/home</code>）配置在 <code>modules/snapper.nix</code> 中定义，关闭自动创建和所有自动清理算法，不设置快照保留数量策略。时间线和清理定时器不随系统启动，开机快照和自动备份任务也不启用；快照创建和删除由用户通过 Btrfs Assistant 或 Snapper 手动操作。若修改了用户名或主机名，请同步替换上述属性路径。
 
 ### 数据与备份
 
