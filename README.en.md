@@ -394,12 +394,12 @@ Snapper snapshots are useful for local rollback, but they are not an off-machine
 | Shell | Zsh vi mode, shared history, fzf, zoxide, eza, bat, lf |
 | Prompt | Starship with OS, directory, Git state, and language versions |
 | Terminal | Kitty, JetBrains Mono Nerd Font, Noctalia palette, 90% opacity |
-| File manager | Dolphin with Fusion, compact toolbar, and right-side information panel |
+| File manager | Luciole (default, with GVfs for trash and remote locations); Dolphin with Fusion, compact toolbar, and right-side information panel remains installed |
 | Launcher/bar/notifications | Noctalia with JetBrains Mono Nerd Font for the bar; Mako and legacy network/Bluetooth tray autostart are disabled |
 | Input method | Fcitx5 + Rime Ice with a horizontal list of seven candidates per page |
 | Theme | Noctalia palettes, Papirus Dark, Bibata Modern Ice cursor |
 | Editors | AstroNvim with absolute line numbers, VS Code, JetBrains IDEs |
-| Defaults | Kitty for terminals, Dolphin for directories, Firefox for the web, VS Code for text, Okular for PDF, Gwenview for images, mpv for media, Ark for archives |
+| Defaults | Kitty for terminals, Luciole for directories (including `FileManager1`), Firefox for the web, VS Code for text, Okular for PDF, Gwenview for images, mpv for media, Ark for archives |
 | Audio | PipeWire with ALSA, 32-bit ALSA, and PulseAudio compatibility |
 | Wayland tools | GTK portal, wlr portal for Mango, Umbriel desktop portal, wl-clipboard, Satty, grim/slurp, nwg-displays, wlr-randr |
 | Network proxy | Open Clash Verge Rev from the app menu or run `clash-verge`. The client does not launch at login by default. |
@@ -478,7 +478,7 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 | <code>Super + Alt + =/-</code> | Increase/decrease zoom in 0.25× steps; hold to repeat |
 | <code>Super + Alt + 0</code> | Reset zoom to 1× |
 | <code>Super + Alt + wheel</code> | Adjust zoom in 0.25× steps |
-| <code>Super + T/E/C/B/F</code> | Open Kitty / Dolphin / VS Code / Firefox |
+| <code>Super + T/E/C/B/F</code> | Open Kitty / Luciole / VS Code / Firefox |
 | <code>Ctrl + Shift + Escape</code> | Open Mission Center |
 | <code>Super + A/V</code>, <code>Super + Shift + A</code> | Open the Noctalia launcher / clipboard / centered Control Center |
 | <code>Super + /</code> | Open the Noctalia keybind cheatsheet (Chinese/English search) |
@@ -577,13 +577,13 @@ Application and capture bindings largely match Hyprland: <code>Super + T/E/C/B</
 
 Uses Mango 0.18.2 from the locked nixpkgs, without another Flake input. Select **Mango** in Noctalia Greeter. Mango imports its Wayland/IPC environment and starts the shipped <code>mango-session.target</code>, bringing up Noctalia, Fcitx5, the authentication agent, and portals; logout stops the graphical session. See the [official Mango documentation](https://mangowm.github.io/docs/) for configuration syntax.
 
-The built-in template switch, <code>hyprland</code>, <code>niri</code>, <code>mango</code>, and <code>umbriel</code> compositor templates, and <code>gtk3</code>, <code>gtk4</code>, <code>kitty</code>, <code>qt</code>, <code>kcolorscheme</code>, and <code>btop</code> application templates are enabled by default, selecting only installed applications and compositors. <code>noctalia-templates.nix</code> only supplies defaults; settings saved through the Noctalia UI take precedence and are not reset during startup, rebuilds, or settings changes. Mango explicitly sets <code>auto_reload_config=1</code> and reads the writable <code>~/.config/mango/noctalia.conf</code>, so palette updates reload automatically without Noctalia editing the managed main config. See the [official Noctalia Mango template documentation](https://docs.noctalia.dev/noctalia/templates/official/mango/).
+The built-in template switch, <code>hyprland</code>, <code>niri</code>, <code>mango</code>, and <code>umbriel</code> compositor templates, and <code>gtk3</code>, <code>gtk4</code>, <code>kitty</code>, <code>qt</code>, <code>kcolorscheme</code>, <code>luciole</code>, and <code>btop</code> application templates are enabled by default, selecting only installed applications and compositors. <code>noctalia-templates.nix</code> only supplies defaults; settings saved through the Noctalia UI take precedence and are not reset during startup, rebuilds, or settings changes. Mango explicitly sets <code>auto_reload_config=1</code> and reads the writable <code>~/.config/mango/noctalia.conf</code>, so palette updates reload automatically without Noctalia editing the managed main config. See the [official Noctalia Mango template documentation](https://docs.noctalia.dev/noctalia/templates/official/mango/).
 
 Every tag starts with a half-width scroller layout. Width presets follow niri's thirds, halves, and two-thirds, plus full width. Each tag keeps its own layout; <code>Super + Space</code> cycles scroller, master-stack, centered master, monocle tabs, grid, and dwindle. Appearance follows the existing 10px rounding, 2px borders, 5/10px gaps, Kitty/Dolphin transparency, and Noctalia palette.
 
 | Binding | Action |
 | --- | --- |
-| <code>Super + T/E/C/B</code>, <code>Super + A/V</code>, <code>Super + Shift + A</code> | Kitty/Dolphin/VS Code/Firefox, launcher/clipboard/Control Center |
+| <code>Super + T/E/C/B</code>, <code>Super + A/V</code>, <code>Super + Shift + A</code> | Kitty/Luciole/VS Code/Firefox, launcher/clipboard/Control Center |
 | <code>Super + Q/W/M</code> | Close / float / maximize |
 | <code>Super + Shift + F</code> / <code>Super + F11</code> | Fullscreen |
 | <code>Super + Alt + L</code>, <code>Super + Shift + E</code> | Noctalia lock / quit Mango |
@@ -626,7 +626,7 @@ Common shortcuts match Hyprland and niri. Umbriel also supports per-workspace la
 
 | Binding | Action |
 | --- | --- |
-| <code>Super + T/E/C/B</code>, <code>Super + A/V</code>, <code>Super + Shift + A</code> | Kitty/Dolphin/VS Code/Firefox, launcher/clipboard/Control Center; <code>Super + Shift + T</code> launches a floating terminal; <code>Super + Shift + D</code> opens Umbriel Displays |
+| <code>Super + T/E/C/B</code>, <code>Super + A/V</code>, <code>Super + Shift + A</code> | Kitty/Luciole/VS Code/Firefox, launcher/clipboard/Control Center; <code>Super + Shift + T</code> launches a floating terminal; <code>Super + Shift + D</code> opens Umbriel Displays |
 | <code>Super + Q</code> / <code>Alt + F4</code>, <code>Super + Alt + F4</code> | Close window / force-kill client |
 | <code>Super + W</code>, <code>Super + Shift + V</code>, <code>Super + Ctrl + W</code> | Toggle floating / switch focus between floating and tiled / toggle pin |
 | <code>Super + F</code>, <code>Super + M</code>, <code>Super + Shift + F</code> / <code>Super + F11</code> | Maximize column or tile / maximize to usable edges / fullscreen |

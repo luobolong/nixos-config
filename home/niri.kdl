@@ -202,7 +202,7 @@ binds {
     // #"应用 / Applications"
     // ============================================================
     Mod+T repeat=false hotkey-overlay-title="打开终端 Kitty / Open terminal Kitty" { spawn "kitty"; }
-    Mod+E repeat=false hotkey-overlay-title="打开文件管理器 Dolphin / Open file manager Dolphin" { spawn "dolphin"; }
+    Mod+E repeat=false hotkey-overlay-title="打开文件管理器 Luciole / Open file manager Luciole" { spawn "luciole"; }
     Mod+C repeat=false hotkey-overlay-title="打开编辑器 VS Code / Open editor VS Code" { spawn "code"; }
     Mod+B repeat=false hotkey-overlay-title="打开浏览器 Firefox / Open browser Firefox" { spawn "firefox"; }
     Ctrl+Shift+Escape repeat=false hotkey-overlay-title="打开系统监视器 / System monitor" {

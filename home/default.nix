@@ -131,6 +131,7 @@ in
       telegram-desktop
       cc-switch
       dolphin
+      luciole
       kdePackages.okular
       kdePackages.gwenview
       kdePackages.ark
@@ -338,7 +339,7 @@ in
     mimeApps = {
       enable = true;
       defaultApplications = {
-        "inode/directory" = [ "org.kde.dolphin.desktop" ];
+        "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
         "application/pdf" = [ "okularApplication_pdf.desktop" ];
         "application/epub+zip" = [ "okularApplication_epub.desktop" ];
         "image/jpeg" = [ "org.kde.gwenview.desktop" ];
@@ -397,6 +398,11 @@ in
   xdg.configFile."nvim/lua/plugins/markdown-preview.lua".text = (
     builtins.readFile ./scripts/markdown-preview.lua
   );
+
+  # Ensure org.freedesktop.FileManager1 activates Luciole instead of Dolphin
+  # (also in user profile) or Nautilus (pulled in by Niri's portal stack).
+  xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".source =
+    "${pkgs.luciole}/share/dbus-1/services/dev.noctalia.luciole.FileManager1.service";
 
   # Mirror HyDE's compact Dolphin layout.
   xdg.configFile."dolphinrc".text = ''

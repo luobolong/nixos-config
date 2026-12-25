@@ -1,7 +1,7 @@
 -- Hyprland 0.55+ Lua configuration.
 local mainMod = "SUPER"
 local terminal = "kitty"
-local fileManager = "dolphin"
+local fileManager = "luciole"
 local defaultGapsIn = 5
 local defaultGapsOut = 10
 local defaultRounding = 10
@@ -460,7 +460,7 @@ hl.bind(
 hl.bind(
   mainMod .. " + E",
   hl.dsp.exec_cmd(fileManager),
-  { description = "打开文件管理器 Dolphin / Open file manager Dolphin" }
+  { description = "打开文件管理器 Luciole / Open file manager Luciole" }
 )
 hl.bind(
   mainMod .. " + C",

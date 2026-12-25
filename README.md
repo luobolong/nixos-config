@@ -394,12 +394,12 @@ Snapper 快照便于本机回滚，但不能替代异机备份。至少应单独
 | Shell | Zsh vi mode、共享历史、fzf、zoxide、eza、bat、lf |
 | 提示符 | Starship，显示系统、目录、Git 状态和语言版本 |
 | 终端 | Kitty，JetBrains Mono Nerd Font，Noctalia 动态配色，90% 透明度 |
-| 文件管理器 | Dolphin + Fusion，紧凑工具栏和右侧信息面板 |
+| 文件管理器 | Luciole（默认，启用 GVfs 以支持回收站与远程目录）；保留 Dolphin + Fusion，紧凑工具栏和右侧信息面板 |
 | 启动器/栏/通知 | Noctalia，栏字体为 JetBrains Mono Nerd Font；禁用 Mako 及旧式网络/蓝牙托盘自启动 |
 | 输入法 | Fcitx5 + Rime Ice，横向候选框，每页 7 个候选词 |
 | 主题 | Noctalia 动态配色、Papirus Dark、Bibata Modern Ice 光标 |
 | 编辑器 | AstroNvim 模板、绝对行号；VS Code 与 JetBrains IDE |
-| 默认程序 | Kitty 终端、Dolphin 目录、Firefox 网页、VS Code 文本、Okular PDF、Gwenview 图片、mpv 音视频、Ark 压缩包 |
+| 默认程序 | Kitty 终端、Luciole 目录（含 `FileManager1` 服务）、Firefox 网页、VS Code 文本、Okular PDF、Gwenview 图片、mpv 音视频、Ark 压缩包 |
 | 音频 | PipeWire 的 ALSA、32 位 ALSA 与 PulseAudio 兼容层 |
 | Wayland | GTK portal、Mango 的 wlr 门户、Umbriel 专用门户、wl-clipboard、Satty、grim/slurp、nwg-displays、wlr-randr |
 | 网络代理 | 从应用菜单打开 Clash Verge Rev，或运行 `clash-verge`。客户端默认不随登录启动。 |
@@ -478,7 +478,7 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 | <code>Super + Alt + =/-</code> | 以 0.25× 步长增加/降低屏幕放大倍率，支持长按 |
 | <code>Super + Alt + 0</code> | 恢复屏幕原始倍率（1×） |
 | <code>Super + Alt + 滚轮</code> | 以 0.25× 步长调整屏幕缩放 |
-| <code>Super + T/E/C/B/F</code> | 打开 Kitty / Dolphin / VS Code / Firefox |
+| <code>Super + T/E/C/B/F</code> | 打开 Kitty / Luciole / VS Code / Firefox |
 | <code>Ctrl + Shift + Escape</code> | 打开 Mission Center |
 | <code>Super + A/V</code>、<code>Super + Shift + A</code> | 打开 Noctalia 启动器 / 剪贴板 / 控制中心（居中浮动） |
 | <code>Super + /</code> | 打开 Noctalia 快捷键速查表（支持中英文搜索） |
@@ -577,13 +577,13 @@ Hyprland、niri、Mango 和 Umbriel 共用 <code>screenshot</code> 脚本，按�
 
 使用锁定的 nixpkgs 中的 Mango 0.18.2，无需额外 Flake 输入。在 Noctalia Greeter 选择 **Mango** 登录。Mango 导入 Wayland/IPC 环境并启动自带的 <code>mango-session.target</code>，带起 Noctalia、Fcitx5、认证代理和桌面门户；退出时清理图形会话。配置语法可参考 [Mango 官方文档](https://mangowm.github.io/docs/)。
 
-Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、<code>mango</code>、<code>umbriel</code> 桌面模板，以及 <code>gtk3</code>、<code>gtk4</code>、<code>kitty</code>、<code>qt</code>、<code>kcolorscheme</code>、<code>btop</code> 应用模板默认开启，仅选择当前安装的应用和桌面。<code>noctalia-templates.nix</code> 仅提供默认值，Noctalia 界面保存的设置优先，不会在启动、重建或设置变化时自动恢复开关。Mango 显式设置 <code>auto_reload_config=1</code>，读取可写的 <code>~/.config/mango/noctalia.conf</code>，主题更新会自动重载，无需 Noctalia 修改受管理的主配置。模板机制见 [Noctalia 官方 Mango 文档](https://docs.noctalia.dev/noctalia/templates/official/mango/)。
+Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、<code>mango</code>、<code>umbriel</code> 桌面模板，以及 <code>gtk3</code>、<code>gtk4</code>、<code>kitty</code>、<code>qt</code>、<code>kcolorscheme</code>、<code>luciole</code>、<code>btop</code> 应用模板默认开启，仅选择当前安装的应用和桌面。<code>noctalia-templates.nix</code> 仅提供默认值，Noctalia 界面保存的设置优先，不会在启动、重建或设置变化时自动恢复开关。Mango 显式设置 <code>auto_reload_config=1</code>，读取可写的 <code>~/.config/mango/noctalia.conf</code>，主题更新会自动重载，无需 Noctalia 修改受管理的主配置。模板机制见 [Noctalia 官方 Mango 文档](https://docs.noctalia.dev/noctalia/templates/official/mango/)。
 
 默认所有标签使用半屏宽滚动布局，延续 niri 的 1/3、1/2、2/3 预设列宽，并加入整屏列宽。每个标签分别保留布局，<code>Super + Space</code> 在滚动、主从、居中主从、单窗标签页、网格与螺旋布局间轮换。外观沿用 10px 圆角、2px 边框、5/10px 间距、Kitty/Dolphin 透明效果及 Noctalia 动态配色。
 
 | 快捷键 | 动作 |
 | --- | --- |
-| <code>Super + T/E/C/B</code>、<code>Super + A/V</code>、<code>Super + Shift + A</code> | Kitty/Dolphin/VS Code/Firefox、启动器/剪贴板/控制中心 |
+| <code>Super + T/E/C/B</code>、<code>Super + A/V</code>、<code>Super + Shift + A</code> | Kitty/Luciole/VS Code/Firefox、启动器/剪贴板/控制中心 |
 | <code>Super + Q/W/M</code> | 关闭 / 浮动 / 最大化 |
 | <code>Super + Shift + F</code> / <code>Super + F11</code> | 全屏 |
 | <code>Super + Alt + L</code>、<code>Super + Shift + E</code> | Noctalia 锁屏 / 退出 Mango |
@@ -626,7 +626,7 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 
 | 快捷键 | 动作 |
 | --- | --- |
-| <code>Super + T/E/C/B</code>、<code>Super + A/V</code>、<code>Super + Shift + A</code> | Kitty/Dolphin/VS Code/Firefox、启动器/剪贴板/控制中心；<code>Super + Shift + T</code> 直接以浮动打开终端；<code>Super + Shift + D</code> 打开 Umbriel 显示器设置面板 |
+| <code>Super + T/E/C/B</code>、<code>Super + A/V</code>、<code>Super + Shift + A</code> | Kitty/Luciole/VS Code/Firefox、启动器/剪贴板/控制中心；<code>Super + Shift + T</code> 直接以浮动打开终端；<code>Super + Shift + D</code> 打开 Umbriel 显示器设置面板 |
 | <code>Super + Q</code> / <code>Alt + F4</code>、<code>Super + Alt + F4</code> | 关闭窗口 / 强制终止客户端 |
 | <code>Super + W</code>、<code>Super + Shift + V</code>、<code>Super + Ctrl + W</code> | 切换浮动 / 在浮动与平铺间切换焦点 / 切换窗口置顶 |
 | <code>Super + F</code>、<code>Super + M</code>、<code>Super + Shift + F</code> / <code>Super + F11</code> | 最大化列或平铺块 / 最大化到可用边缘 / 全屏 |

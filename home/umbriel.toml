@@ -339,7 +339,7 @@ blur_optimized = false
 # 3. 应用 / Applications
 "Mod+T" = { action = "spawn kitty", repeat = false } # 打开终端 Kitty / Open terminal Kitty
 "Mod+Shift+T" = { action = "spawn-floating kitty", repeat = false } # 以浮动模式打开终端 Kitty / Open floating terminal Kitty
-"Mod+E" = { action = "spawn dolphin", repeat = false } # 打开文件管理器 Dolphin / Open file manager Dolphin
+"Mod+E" = { action = "spawn luciole", repeat = false } # 打开文件管理器 Luciole / Open file manager Luciole
 "Mod+C" = { action = "spawn code", repeat = false } # 打开编辑器 VS Code / Open editor VS Code
 "Mod+B" = { action = "spawn firefox", repeat = false } # 打开浏览器 Firefox / Open browser Firefox
 "Ctrl+Shift+Escape" = { action = "spawn missioncenter", repeat = false } # 打开系统监视器 / System monitor

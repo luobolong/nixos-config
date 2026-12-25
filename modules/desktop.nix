@@ -67,6 +67,8 @@
   # Btrfs Assistant's launcher uses pkexec to request administrator privileges.
   security.polkit.enablePkexecWrapper = true;
   services.udisks2.enable = true;
+  # Luciole relies on GVfs for Trash and remote locations (SFTP/SMB/WebDAV).
+  services.gvfs.enable = true;
 
   i18n.inputMethod = {
     enable = true;

@@ -14,6 +14,7 @@
       "kitty"
       "qt"
       "kcolorscheme"
+      "luciole"
       "btop"
     ];
   };
