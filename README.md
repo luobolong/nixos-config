@@ -401,7 +401,7 @@ Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅�
 
 运行 `sudo systemctl start mihomo`，然后打开 [MetaCubeXD](http://127.0.0.1:9090/ui/)。默认的 HTTP/SOCKS 代理地址是 `127.0.0.1:7890`。首次应用系统配置时，如果 `/etc/mihomo/config.yaml` 不存在，系统会创建仅 root 可读、默认直连的配置。可用 `sudoedit /etc/mihomo/config.yaml` 编辑订阅、规则与 `tun.enable`，保存后运行 `sudo systemctl restart mihomo`。如果配置了 `secret`，请在面板里填入该值。
 
-常用桌面应用包括 Firefox、Spotify、QQ、LocalSend、OBS Studio、Mission Center、Pavucontrol、AudioMonitor、ChatGPT、Okular、Gwenview、Ark、VS Code、IntelliJ IDEA、DataGrip 和 GoLand。
+常用桌面应用包括 Firefox、Spotify、QQ、LocalSend、OBS Studio、Cheese、Mission Center、Pavucontrol、AudioMonitor、ChatGPT、Okular、Gwenview、Ark、VS Code、IntelliJ IDEA、DataGrip 和 GoLand。
 
 开发与维护工具包括 GCC、CMake、Make、pkg-config、Node.js、Python、OpenJDK 25、Lua language server、nil、nixfmt、ShellCheck、Codex、Claude Code、DeepSeek Harness、sops、nh、nvd 和 nix-output-monitor。
 
