@@ -95,14 +95,6 @@ in
           '';
         });
       })
-      # cc-switch 3.16.5 links rusqlite against the system SQLite but nixpkgs omits
-      # it from buildInputs, so the build fails with "cannot find -lsqlite3" and
-      # never reaches the binary cache. Drop this once nixpkgs adds the dependency.
-      (final: prev: {
-        cc-switch = prev.cc-switch.overrideAttrs (oldAttrs: {
-          buildInputs = (oldAttrs.buildInputs or [ ]) ++ [ final.sqlite ];
-        });
-      })
       # localsend 1.18.0 links libz.so.1, but nixpkgs leaves zlib out of the
       # launcher's LD_LIBRARY_PATH, so startup fails with "libz.so.1: cannot
       # open shared object file". Wrap zlib in instead of rebuilding the Flutter
