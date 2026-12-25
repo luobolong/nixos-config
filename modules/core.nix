@@ -39,7 +39,8 @@ let
 
       XILO_URL="''${XILO_URL:-http://192.168.0.8:8080}"
       XILO_CACHE="''${XILO_CACHE:-admin/nixos}"
-      export XILO_URL XILO_CACHE
+      XILO_CACHE_DIR="''${XILO_CACHE_DIR:-/var/cache/xilo}"
+      export XILO_URL XILO_CACHE XILO_CACHE_DIR
       [ -n "''${XILO_TOKEN:-}" ] || exit 0
 
       # Skip quietly when Xilo is unreachable so offline builds always succeed.
@@ -48,7 +49,8 @@ let
       read -r -a outPaths <<< "$OUT_PATHS"
       [ "''${#outPaths[@]}" -gt 0 ] || exit 0
 
-      printf '%s\n' "''${outPaths[@]}" | xilo push "$XILO_CACHE" - --quiet --detach >/dev/null 2>&1 || true
+      mkdir -p "$XILO_CACHE_DIR" 2>/dev/null || true
+      printf '%s\n' "''${outPaths[@]}" | xilo push "$XILO_CACHE" - --quiet --detach >>"$XILO_CACHE_DIR/push.log" 2>&1 || true
     '';
   };
 
