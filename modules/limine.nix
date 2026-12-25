@@ -63,6 +63,10 @@ in
     limine = {
       enable = true;
       maxGenerations = 10;
+      # Remember the last booted entry via UEFI (falling back to default_entry: NixOS).
+      extraConfig = ''
+        remember_last_entry: yes
+      '';
       secureBoot = {
         enable = true;
         autoGenerateKeys = true;

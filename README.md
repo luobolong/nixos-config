@@ -310,7 +310,7 @@ sudo nixos-rebuild boot --flake .#desktop
 sudo nixos-rebuild boot --flake .#laptop
 ~~~
 
-Limine 菜单默认启动 <code>NixOS</code>。<code>NixOS (All generations)</code> 默认折叠，展开后可以选择保留的代次。<code>Windows Boot Manager</code> 从 Windows 自己的 EFI 分区启动。
+Limine 启用 <code>remember_last_entry</code>，默认选择上次启动的菜单项；无有效记录时回退到 <code>NixOS</code>。<code>NixOS (All generations)</code> 默认折叠，展开后可以选择保留的代次。<code>Windows Boot Manager</code> 从 Windows 自己的 EFI 分区启动。
 
 ### Secure Boot
 
@@ -651,7 +651,7 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 | <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>、<code>Super + Shift + P</code> | 共用 <code>screenshot</code> 脚本截图（选区兼选窗 / 冻结选区 / 当前屏 / 全屏）与取色 |
 | <code>Super + /</code> / <code>Super + Shift + /</code>、<code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> 中英双语分组快捷键面板 / 手动重载配置 |
 
-内置着色器池由 <code>home/umbriel.nix</code> 生成至 <code>~/.config/umbriel/effects.toml</code>，默认不启用全局特效。<code>Super + 鼠标左/右键</code> 拖动与缩放以及平铺边缘拖动缩放均由 Umbriel 原生提供；三指滑动用于切换工作区或滚动条带，四指上/下滑分别打开工作区总览与窗口展开总览。显示器配置由 Noctalia 的 [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays)（<code>prponkshe/umbriel-displays</code>）插件图形化管理并持久化写入 <code>~/.config/umbriel/outputs.toml</code>（支持分辨率、刷新率、缩放、拖拽排列、HDR/VRR 与防黑屏守护），也可临时使用 <code>wlr-randr</code>。
+内置着色器池由 <code>home/umbriel.nix</code> 生成至 <code>~/.config/umbriel/effects.toml</code>，默认不启用全局特效。<code>Super + 鼠标左/右键</code> 拖动与缩放以及平铺边缘拖动缩放均由 Umbriel 原生提供；三指滑动用于切换工作区或滚动条带，四指上/下滑分别打开窗口展开总览与工作区总览。显示器配置由 Noctalia 的 [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays)（<code>prponkshe/umbriel-displays</code>）插件图形化管理并持久化写入 <code>~/.config/umbriel/outputs.toml</code>（支持分辨率、刷新率、缩放、拖拽排列、HDR/VRR 与防黑屏守护），也可临时使用 <code>wlr-randr</code>。
 
 ### 运行时生成的配置
 

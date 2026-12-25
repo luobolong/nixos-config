@@ -310,7 +310,7 @@ sudo nixos-rebuild boot --flake .#desktop
 sudo nixos-rebuild boot --flake .#laptop
 ~~~
 
-Limine boots <code>NixOS</code> by default. Expand <code>NixOS (All generations)</code> to select a retained generation. <code>Windows Boot Manager</code> starts Windows from its own EFI partition.
+Limine enables <code>remember_last_entry</code> so it selects the last booted entry by default, falling back to <code>NixOS</code> when no valid remembered entry exists. Expand <code>NixOS (All generations)</code> to select a retained generation. <code>Windows Boot Manager</code> starts Windows from its own EFI partition.
 
 ### Secure Boot
 
@@ -651,7 +651,7 @@ Common shortcuts match Hyprland and niri. Umbriel also supports per-workspace la
 | <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>, <code>Super + Shift + P</code> | Shared <code>screenshot</code> script (area or click-window / frozen / output / all) and color picker |
 | <code>Super + /</code> / <code>Super + Shift + /</code>, <code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> bilingual grouped cheatsheet / reload configuration |
 
-<code>home/umbriel.nix</code> writes the bundled shader presets and pools to <code>~/.config/umbriel/effects.toml</code>. Global effects are off by default. <code>Super + left/right mouse</code> drag/resize and tiled edge resizing are built into Umbriel; three-finger swipes navigate workspaces or pan the strip, while four-finger up/down opens the workspace overview and spread overview. Display settings are managed graphically by the Noctalia [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays) (<code>prponkshe/umbriel-displays</code>) plugin, persisting changes directly to <code>~/.config/umbriel/outputs.toml</code> (including arrangement, HDR/VRR, and watchdog recovery); <code>wlr-randr</code> also works for temporary adjustments.
+<code>home/umbriel.nix</code> writes the bundled shader presets and pools to <code>~/.config/umbriel/effects.toml</code>. Global effects are off by default. <code>Super + left/right mouse</code> drag/resize and tiled edge resizing are built into Umbriel; three-finger swipes navigate workspaces or pan the strip, while four-finger up/down opens the spread overview and workspace overview. Display settings are managed graphically by the Noctalia [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays) (<code>prponkshe/umbriel-displays</code>) plugin, persisting changes directly to <code>~/.config/umbriel/outputs.toml</code> (including arrangement, HDR/VRR, and watchdog recovery); <code>wlr-randr</code> also works for temporary adjustments.
 
 ### Runtime-generated configuration
 

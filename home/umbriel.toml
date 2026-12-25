@@ -59,8 +59,8 @@ left = "workspaces"
 right = "workspaces"
 
 [input.touchpad.gestures.four_finger]
-up = "overview"
-down = "overview_spread"
+up = "overview_spread"
+down = "overview"
 left = "none"
 right = "none"
 
@@ -203,11 +203,6 @@ default_floating = true
 match.app_id = "^firefox$"
 match.title = "^([Bb]itwarden|.*[Ee]xtension:.*[Bb]itwarden.*)$"
 default_floating = true
-
-[[window_rule]]
-match.app_id = "^dev[.]noctalia[.]Noctalia$"
-default_floating = true
-default_floating_size_px = { width = 1020, height = 900 }
 
 [[window_rule]]
 match.app_id = "^dev[.]noctalia[.]UmbrielSharePicker$"
