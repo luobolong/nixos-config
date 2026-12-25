@@ -140,6 +140,7 @@ in
       localsend
       mission-center
       pavucontrol
+      cheese
       extraPackages.audiomonitor
 
       # Gaming tools
