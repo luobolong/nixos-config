@@ -104,6 +104,7 @@ in
       extraPackages.typedown
 
       # Gaming tools
+      moonlight-qt
       wineWow64Packages.full
       gamescope
       mangohud
