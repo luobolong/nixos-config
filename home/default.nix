@@ -9,6 +9,7 @@
 }:
 let
   extraPackages = import ../packages { inherit inputs pkgs; };
+  clashVergeDir = "io.github.clash-verge-rev.clash-verge-rev";
   # Electron falls back to XWayland unless the ozone platform is forced. The
   # NIXOS_OZONE_WL switch only reaches terminals here, not applications started
   # by the compositor, so the launchers carry the Wayland flags themselves.
@@ -361,6 +362,26 @@ in
   # NSH can leave a user launcher pointing at an older TypeDown store path.
   xdg.dataFile."applications/com.packr2.typedown.desktop".source =
     "${extraPackages.typedown}/share/applications/com.packr2.typedown.desktop";
+
+  xdg.dataFile."${clashVergeDir}/profiles/Script.js".source = ./scripts/clash-verge.js;
+
+  # On first launch Verge would write its template over the read-only Script.js.
+  # Register it once in a writable index and leave existing subscriptions alone.
+  home.activation.seedClashVergeProfiles =
+    let
+      index = "${config.xdg.dataHome}/${clashVergeDir}/profiles.yaml";
+      initial = pkgs.writeText "clash-verge-profiles.yaml" ''
+        items:
+          - uid: Script
+            type: script
+            file: Script.js
+      '';
+    in
+    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      if [[ ! -e "${index}" ]]; then
+        run install -m 0600 ${initial} "${index}"
+      fi
+    '';
 
   # Schemas and dictionaries are supplied by fcitx5-rime's rimeDataPkgs.
   xdg.dataFile."fcitx5/rime/default.custom.yaml".text = ''
