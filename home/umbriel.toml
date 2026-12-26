@@ -188,6 +188,12 @@ blur = true
 match.is_floating = true
 blur_optimized = false
 
+# WeChat dialogs have transparent margins outside the visible panel.
+[[window_rule]]
+match.app_id = "^wechat$"
+match.is_dialog = true
+border_width = 0
+
 # Utility and portal windows open floating.
 [[window_rule]]
 match.app_id = "^io[.]missioncenter[.]MissionCenter$"
