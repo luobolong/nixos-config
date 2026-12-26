@@ -100,6 +100,7 @@ in
       pavucontrol
       cheese
       extraPackages.audiomonitor
+      extraPackages.typedown
 
       # Gaming tools
       wineWow64Packages.full

@@ -34,7 +34,7 @@
 - 使用 Fcitx5 + Rime Ice，提供中英文输入。
 - 使用 PipeWire、NetworkManager、BlueZ/Blueman、UDisks2 与桌面门户。
 - 使用 Btrfs 子卷和周期 TRIM；保留 Snapper，由用户手动管理快照和清理。
-- ChatGPT、DeepSeek Harness 和 OBS Bilibili 插件使用 nixpkgs；AudioMonitor 与弹幕 TUI 使用上游 flake，并集成 [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) 修复 QQ 的 Wayland 剪贴板、屏幕共享与截图。
+- ChatGPT、DeepSeek Harness 和 OBS Bilibili 插件使用 nixpkgs；AudioMonitor、弹幕 TUI 和 TypeDown 使用上游 flake，并集成 [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) 修复 QQ 的 Wayland 剪贴板、屏幕共享与截图。
 - 由 Noctalia 模板统一桌面、GTK3/GTK4、Kitty 与 Qt/KDE 配色，保留 Papirus Dark 图标与 Bibata 光标。
 
 ### 多主机模型
@@ -363,7 +363,7 @@ nix build .#nixosConfigurations.desktop.config.system.build.toplevel
 nvd diff /run/current-system result
 ~~~
 
-软件来源顺序为 **nixpkgs → 项目上游 flake → 必要的本地修补**。ChatGPT、Codex、Claude Code、DeepSeek Harness、Noctalia、雾凇拼音及 OBS Bilibili 插件均使用同一份锁定的 nixpkgs。AudioMonitor、bili-danmaku-tui、Turing Screen 和 QQ Wayland 修复使用项目 flake，并让其 nixpkgs 输入跟随系统。更新统一通过 `nix flake update`，不再保留独立安装器、重复包定义和应用专用更新脚本。会话 PATH 优先选择 Nix 用户配置中的命令，之后才查找 `~/.local/bin`，避免旧的独立安装版本抢占。
+软件来源顺序为 **nixpkgs → 项目上游 flake → 必要的本地修补**。ChatGPT、Codex、Claude Code、DeepSeek Harness、Noctalia、雾凇拼音及 OBS Bilibili 插件均使用同一份锁定的 nixpkgs。AudioMonitor、bili-danmaku-tui、TypeDown、Turing Screen 和 QQ Wayland 修复使用项目 flake，并让其 nixpkgs 输入跟随系统。更新统一通过 `nix flake update`，不再保留独立安装器、重复包定义和应用专用更新脚本。会话 PATH 优先选择 Nix 用户配置中的命令，之后才查找 `~/.local/bin`，避免旧的独立安装版本抢占。
 
 Codex 和 ChatGPT 的 Tectonic 辅助程序 在锁定的 nixpkgs 中已自带所需的系统库，官方缓存也提供构建产物，因此不再覆盖，直接二进制替换。CC Switch 3.16.5 仍缺少 rusqlite 需要的系统 SQLite，构建会以 `cannot find -lsqlite3` 失败且没有缓存产物，所以 `modules/core.nix` 只保留这一处依赖补丁；nixpkgs 补齐后即可删除。AudioMonitor 上游 flake 仍调用已删除的图标生成脚本，因此保留一处安装修正。只读配置下的 Noctalia 模板钩子、Mango 会话及门户处理仍有实际用途；它们属于当前功能所需的配置，不能仅因使用了覆盖或脚本就删除。Spotify 与 ChatGPT 桌面版基于 Electron，而 <code>NIXOS_OZONE_WL</code> 在此环境只覆盖登录 shell，因此二者的启动包装显式传入 Wayland ozone 参数，避免回退到 XWayland。
 
@@ -407,7 +407,7 @@ Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅�
 
 运行 `sudo systemctl start mihomo`，然后打开 [MetaCubeXD](http://127.0.0.1:9090/ui/)。默认的 HTTP/SOCKS 代理地址是 `127.0.0.1:7890`。首次应用系统配置时，如果 `/etc/mihomo/config.yaml` 不存在，系统会创建仅 root 可读、默认直连的配置。可用 `sudoedit /etc/mihomo/config.yaml` 编辑订阅、规则与 `tun.enable`，保存后运行 `sudo systemctl restart mihomo`。如果配置了 `secret`，请在面板里填入该值。
 
-常用桌面应用包括 Firefox、Spotify、QQ、LocalSend、OBS Studio、Cheese、Mission Center、Pavucontrol、AudioMonitor、ChatGPT、Okular、Gwenview、Ark、VS Code、IntelliJ IDEA、DataGrip 和 GoLand。
+常用桌面应用包括 Firefox、Spotify、QQ、LocalSend、OBS Studio、Cheese、Mission Center、Pavucontrol、AudioMonitor、ChatGPT、[TypeDown](https://github.com/DejavuMoe/TypeDown)（Markdown 编辑器）、Okular、Gwenview、Ark、VS Code、IntelliJ IDEA、DataGrip 和 GoLand。
 
 开发与维护工具包括 GCC、CMake、Make、pkg-config、Node.js、Python、OpenJDK 25、Lua language server、nil、nixfmt、ShellCheck、Codex、Claude Code、DeepSeek Harness、sops、nh、nvd 和 nix-output-monitor。
 

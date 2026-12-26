@@ -34,7 +34,7 @@ Highlights:
 - Fcitx5 with Rime Ice provides Chinese and English input.
 - PipeWire, NetworkManager, BlueZ/Blueman, UDisks2, and desktop portals are configured.
 - Btrfs subvolumes and periodic TRIM are enabled; Snapper is available for users to manage snapshots and cleanup manually.
-- ChatGPT, DeepSeek Harness, and the OBS Bilibili plugin come from nixpkgs; AudioMonitor and bili-danmaku-tui use upstream flakes. [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) provides QQ clipboard, screen-sharing, and screenshot fixes on Wayland.
+- ChatGPT, DeepSeek Harness, and the OBS Bilibili plugin come from nixpkgs; AudioMonitor, bili-danmaku-tui, and TypeDown use upstream flakes. [linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) provides QQ clipboard, screen-sharing, and screenshot fixes on Wayland.
 - Noctalia templates coordinate desktop, GTK3/GTK4, Kitty, and Qt/KDE palettes while retaining Papirus Dark icons and Bibata cursors.
 
 ### Multi-host model
@@ -363,7 +363,7 @@ nix build .#nixosConfigurations.desktop.config.system.build.toplevel
 nvd diff /run/current-system result
 ~~~
 
-Package sources follow **nixpkgs → upstream project flake → necessary local fixes**. ChatGPT, Codex, Claude Code, DeepSeek Harness, Noctalia, Rime Ice, and the OBS Bilibili plugin share the system nixpkgs lock. AudioMonitor, bili-danmaku-tui, Turing Screen, and the QQ Wayland fix use upstream flakes whose nixpkgs inputs follow the system. Updates use `nix flake update`; separate installers, duplicate package definitions, and application-specific update scripts have been removed. The session PATH checks the Nix user profile before `~/.local/bin`, so older standalone installs do not take precedence.
+Package sources follow **nixpkgs → upstream project flake → necessary local fixes**. ChatGPT, Codex, Claude Code, DeepSeek Harness, Noctalia, Rime Ice, and the OBS Bilibili plugin share the system nixpkgs lock. AudioMonitor, bili-danmaku-tui, TypeDown, Turing Screen, and the QQ Wayland fix use upstream flakes whose nixpkgs inputs follow the system. Updates use `nix flake update`; separate installers, duplicate package definitions, and application-specific update scripts have been removed. The session PATH checks the Nix user profile before `~/.local/bin`, so older standalone installs do not take precedence.
 
 Codex and ChatGPT's Tectonic helper already declare the system libraries they need in the pinned nixpkgs, and the official cache serves their builds, so they are no longer overridden and are substituted as binaries. CC Switch 3.16.5 still omits the system SQLite that rusqlite links against, so its build fails with `cannot find -lsqlite3` and nothing is cached; `modules/core.nix` keeps that single dependency fix, which can be dropped once nixpkgs adds it. AudioMonitor needs a small installation fix because its upstream flake calls a removed icon generator. Noctalia hooks for read-only configurations and Mango session and portal integration still support existing behavior and remain necessary. Spotify and the ChatGPT desktop app are Electron applications; because `NIXOS_OZONE_WL` only reaches login shells here, both launchers pass the Wayland ozone flags explicitly so they do not fall back to XWayland.
 
@@ -407,7 +407,7 @@ Clash Verge Rev manages its own proxy core through a background service. The fol
 
 Run `sudo systemctl start mihomo`, then open [MetaCubeXD](http://127.0.0.1:9090/ui/). The HTTP/SOCKS proxy defaults to `127.0.0.1:7890`. On first activation, the system creates a root-only `/etc/mihomo/config.yaml` with direct routing if the file is missing. Use `sudoedit /etc/mihomo/config.yaml` to edit subscriptions, rules, or `tun.enable`, then run `sudo systemctl restart mihomo`. If the configuration sets a `secret`, enter it in the dashboard.
 
-Desktop applications include Firefox, Spotify, QQ, LocalSend, OBS Studio, Cheese, Mission Center, Pavucontrol, AudioMonitor, ChatGPT, Okular, Gwenview, Ark, VS Code, IntelliJ IDEA, DataGrip, and GoLand.
+Desktop applications include Firefox, Spotify, QQ, LocalSend, OBS Studio, Cheese, Mission Center, Pavucontrol, AudioMonitor, ChatGPT, [TypeDown](https://github.com/DejavuMoe/TypeDown) (Markdown editor), Okular, Gwenview, Ark, VS Code, IntelliJ IDEA, DataGrip, and GoLand.
 
 Development and maintenance tools include GCC, CMake, Make, pkg-config, Node.js, Python, OpenJDK 25, Lua language server, nil, nixfmt, ShellCheck, Codex, Claude Code, DeepSeek Harness, sops, nh, nvd, and nix-output-monitor.
 

@@ -18,6 +18,7 @@
   bili-danmaku-tui =
     pkgs.bili-danmaku-tui
       or inputs.bili-danmaku-tui.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  typedown = inputs.typedown.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # Based on https://github.com/NixOS/nixpkgs/pull/567454, updated for 2.6.0.
   clash-verge-rev = pkgs.callPackage ./clash-verge-rev/package.nix { };

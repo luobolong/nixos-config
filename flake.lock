@@ -202,6 +202,7 @@
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix",
         "turing-screen": "turing-screen",
+        "typedown": "typedown",
         "xilo": "xilo"
       }
     },
@@ -242,6 +243,26 @@
       "original": {
         "owner": "luobolong",
         "repo": "turing-smart-screen-qt",
+        "type": "github"
+      }
+    },
+    "typedown": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798263775,
+        "narHash": "sha256-yyTftzqah3sW47atDO3BAQ8h88inVVYdSUfNmuk/DFA=",
+        "owner": "DejavuMoe",
+        "repo": "TypeDown",
+        "rev": "13f698fedaaa6b693f5d044fd60142ea22a93b34",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DejavuMoe",
+        "repo": "TypeDown",
         "type": "github"
       }
     },

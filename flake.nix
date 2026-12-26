@@ -42,6 +42,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    typedown = {
+      url = "github:DejavuMoe/TypeDown";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     xilo = {
       url = "git+https://github.com/stubbedev/xilo";
       inputs.nixpkgs.follows = "nixpkgs";
