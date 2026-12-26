@@ -358,6 +358,10 @@ in
   xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".source =
     "${pkgs.luciole}/share/dbus-1/services/dev.noctalia.luciole.FileManager1.service";
 
+  # NSH can leave a user launcher pointing at an older TypeDown store path.
+  xdg.dataFile."applications/com.packr2.typedown.desktop".source =
+    "${extraPackages.typedown}/share/applications/com.packr2.typedown.desktop";
+
   # Schemas and dictionaries are supplied by fcitx5-rime's rimeDataPkgs.
   xdg.dataFile."fcitx5/rime/default.custom.yaml".text = ''
     patch:
