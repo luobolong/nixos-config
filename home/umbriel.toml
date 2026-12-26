@@ -444,12 +444,14 @@ blur_optimized = false
 "Mod+Alt+WheelUp" = "zoom-in" # 增加屏幕放大倍率 / Zoom in
 "Mod+Alt+WheelDown" = "zoom-out" # 降低屏幕放大倍率 / Zoom out
 
-# 9. 截图与取色 / Screenshots and colors
-"Mod+Shift+P" = { action = "spawn hyprpicker -a", repeat = false } # 拾取屏幕颜色 / Color picker
-"Mod+P" = { action = "spawn screenshot area", repeat = false } # 截图：选取区域或窗口 / Screenshot region or window
-"Mod+Ctrl+P" = { action = "spawn screenshot area true", repeat = false } # 截图：冻结画面后选取区域或窗口 / Screenshot frozen region or window
-"Mod+Alt+P" = { action = "spawn screenshot output", repeat = false } # 截图：当前显示器 / Screenshot current display
-"Print" = { action = "spawn screenshot screen", repeat = false } # 截图：所有显示器 / Screenshot all displays
+# 9. 截图 / Screenshots
+"Mod+P" = { action = "spawn noctalia msg screenshot-region --no-freeze-screen --annotate --no-save-to-file --copy-to-clipboard", repeat = false } # 截图：区域 / Screenshot region
+"Mod+Ctrl+P" = { action = "spawn noctalia msg screenshot-region --freeze-screen --annotate --no-save-to-file --copy-to-clipboard", repeat = false } # 截图：冻结区域 / Screenshot frozen region
+"Mod+Shift+P" = { action = "spawn noctalia-pick-window --no-freeze-screen --annotate --no-save-to-file --copy-to-clipboard", repeat = false } # 截图：点选窗口 / Screenshot pick window
+"Mod+Ctrl+Shift+P" = { action = "spawn noctalia-pick-window --freeze-screen --annotate --no-save-to-file --copy-to-clipboard", repeat = false } # 截图：冻结后点选窗口 / Screenshot pick window on frozen screen
+"Mod+Alt+P" = { action = "spawn noctalia msg screenshot-fullscreen --no-freeze-screen --annotate --no-save-to-file --copy-to-clipboard", repeat = false } # 截图：全屏（当前显示器） / Screenshot fullscreen on current display
+"Mod+Ctrl+Alt+P" = { action = "spawn noctalia msg screenshot-fullscreen --freeze-screen --annotate --no-save-to-file --copy-to-clipboard", repeat = false } # 截图：冻结全屏（当前显示器） / Screenshot frozen fullscreen on current display
+"Print" = { action = "spawn noctalia msg screenshot-fullscreen --no-freeze-screen --annotate --no-save-to-file --copy-to-clipboard all", repeat = false } # 截图：所有显示器 / Screenshot all displays
 
 # 10. 媒体与亮度 / Media and brightness
 "XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ -l 1.0", allow_when_locked = true } # 音量增加 5%（最高 100%） / Volume up 5% (max 100%)

@@ -92,11 +92,10 @@ The repository maintains both the desktop and laptop Flake outputs on <code>mast
 │   ├── noctalia-templates.nix         # Desktop and application template defaults
 │   ├── noctalia-app-themes.nix        # GTK, Kitty, Qt/KDE consumers and first-login setup
 │   ├── templates/                    # First-login fallback palette
-│   ├── scripts/                      # Capture, niri, Umbriel, and Zsh/Lua scripts
+│   ├── scripts/                      # Window picker, niri, Umbriel, and Zsh/Lua scripts
 │   └── zsh.nix                       # Zsh, Starship, fzf, terminal tools
 └── packages/
-    ├── default.nix                   # Upstream flakes for packages absent from nixpkgs
-    └── patches/                      # Required screenshot interaction patch
+    └── default.nix                   # Upstream flakes for packages absent from nixpkgs
 ~~~
 
 Scripts shorter than 10 lines stay inline in their configuration or calling script; longer scripts live in each directory’s <code>scripts/</code> folder.
@@ -366,7 +365,7 @@ nvd diff /run/current-system result
 
 Package sources follow **nixpkgs → upstream project flake → necessary local fixes**. ChatGPT, Codex, Claude Code, DeepSeek Harness, Noctalia, Rime Ice, and the OBS Bilibili plugin share the system nixpkgs lock. AudioMonitor, bili-danmaku-tui, Turing Screen, and the QQ Wayland fix use upstream flakes whose nixpkgs inputs follow the system. Updates use `nix flake update`; separate installers, duplicate package definitions, and application-specific update scripts have been removed. The session PATH checks the Nix user profile before `~/.local/bin`, so older standalone installs do not take precedence.
 
-Codex and ChatGPT's Tectonic helper already declare the system libraries they need in the pinned nixpkgs, and the official cache serves their builds, so they are no longer overridden and are substituted as binaries. CC Switch 3.16.5 still omits the system SQLite that rusqlite links against, so its build fails with `cannot find -lsqlite3` and nothing is cached; `modules/core.nix` keeps that single dependency fix, which can be dropped once nixpkgs adds it. AudioMonitor needs a small installation fix because its upstream flake calls a removed icon generator. The screenshot drag threshold, Noctalia hooks for read-only configurations, and Mango session and portal integration still support existing behavior and remain necessary. Spotify and the ChatGPT desktop app are Electron applications; because `NIXOS_OZONE_WL` only reaches login shells here, both launchers pass the Wayland ozone flags explicitly so they do not fall back to XWayland.
+Codex and ChatGPT's Tectonic helper already declare the system libraries they need in the pinned nixpkgs, and the official cache serves their builds, so they are no longer overridden and are substituted as binaries. CC Switch 3.16.5 still omits the system SQLite that rusqlite links against, so its build fails with `cannot find -lsqlite3` and nothing is cached; `modules/core.nix` keeps that single dependency fix, which can be dropped once nixpkgs adds it. AudioMonitor needs a small installation fix because its upstream flake calls a removed icon generator. Noctalia hooks for read-only configurations and Mango session and portal integration still support existing behavior and remain necessary. Spotify and the ChatGPT desktop app are Electron applications; because `NIXOS_OZONE_WL` only reaches login shells here, both launchers pass the Wayland ozone flags explicitly so they do not fall back to XWayland.
 
 Automatic Nix garbage collection is disabled; the system still optimizes the store weekly. Snapper's <code>root</code> (<code>/</code>) and <code>home</code> (<code>/home</code>) configurations are defined in <code>modules/snapper.nix</code>, with automatic snapshot creation and all automatic cleanup algorithms disabled and no snapshot retention limits configured. Timeline and cleanup timers do not start at boot; boot snapshots and automatic backup tasks are also not enabled. Users create and delete snapshots manually through Btrfs Assistant or Snapper. Replace the host and user attribute names above after changing either value.
 
@@ -401,7 +400,7 @@ Snapper snapshots are useful for local rollback, but they are not an off-machine
 | Editors | AstroNvim with absolute line numbers, VS Code, JetBrains IDEs |
 | Defaults | Kitty for terminals, Luciole for directories (including `FileManager1`), Firefox for the web, VS Code for text, Okular for PDF, Gwenview for images, mpv for media, Ark for archives |
 | Audio | PipeWire with ALSA, 32-bit ALSA, and PulseAudio compatibility |
-| Wayland tools | GTK portal, wlr portal for Mango, Umbriel desktop portal, wl-clipboard, Satty, grim/slurp, nwg-displays, wlr-randr |
+| Wayland tools | GTK portal, wlr portal for Mango, Umbriel desktop portal, wl-clipboard, Noctalia screenshots, nwg-displays, wlr-randr |
 | Network proxy | Open Clash Verge Rev from the app menu or run `clash-verge`. The client does not launch at login by default. |
 
 Clash Verge Rev manages its own proxy core through a background service. The following commands are only for running Mihomo and MetaCubeXD separately.
@@ -504,19 +503,18 @@ Window group tabs use Noctalia theme background colors, a title font size of 10,
 
 #### Capture
 
-| Binding | Action |
-|---|---|
-| <code>Super + Shift + P</code> | Pick and copy a color |
-| <code>Super + P</code> | Capture a region |
-| <code>Super + Ctrl + P</code> | Freeze, then capture a region |
-| <code>Super + Alt + P</code> | Capture the focused output |
-| <code>Print</code> | Capture all outputs |
+Hyprland, niri, Mango and Umbriel use the same [Noctalia screenshot editor](https://docs.noctalia.dev/noctalia/v5.8.0/desktop/screenshots/). Press <code>Enter</code> or <code>Ctrl + C</code> to copy the result, <code>Ctrl + S</code> to also save a file, or <code>Esc</code> to cancel. Captures are never saved automatically.
 
-Hyprland, niri, Mango, and Umbriel share the <code>screenshot</code> script, which selects the capture backend for the current session. The capture workflow follows [HyDE](https://github.com/HyDE-Project/HyDE/blob/master/Configs/.local/lib/hyde/screenshot.sh): copy the original image to the clipboard, then open Satty for annotation. In Hyprland, clicking a window during area selection also captures that window; pointer movement of up to 5 logical pixels along either axis preserves the window selection, and exceeding that threshold starts a region selection.
+| Capture | Default | With freezing |
+|---|---|---|
+| Drag a region | <code>Super + P</code> | <code>Super + Ctrl + P</code> |
+| Click a window | <code>Super + Shift + P</code> | <code>Super + Ctrl + Shift + P</code> |
+| Fullscreen on the focused display | <code>Super + Alt + P</code> | <code>Super + Ctrl + Alt + P</code> |
+| All displays in one image | <code>Print</code> | — |
 
-In Satty, <code>Enter</code> / <code>Ctrl + C</code> copies the edited image and exits; <code>Ctrl + S</code> saves it to <code>Screenshots</code> under the XDG pictures directory and exits, followed by a save notification. Copying alone does not write a file. Closing the editor without copying leaves the original image in the clipboard.
+Region and fullscreen shortcuts call Noctalia directly. The <code>P</code> shortcuts pass <code>--no-freeze-screen</code> by default and <code>--freeze-screen</code> with <code>Ctrl</code>. Fullscreen capture is immediate in both cases.
 
-The script also accepts HyDE's <code>s</code> (area), <code>sf</code> (frozen area), <code>m</code> (focused output), and <code>p</code> (all outputs) modes, for example <code>screenshot sf</code>. Add <code>--no-annotate</code> to copy and save directly, or <code>--no-notify</code> to disable notifications. Existing arguments and bindings remain available.
+Only window capture uses <code>noctalia-pick-window</code>. On Hyprland, Mango and Umbriel, it captures the visible rectangle of the clicked window, including any overlapping content. On niri, the frozen preview lasts up to 60 seconds. niri captures the window at click time and also copies the original before Noctalia opens.
 
 Volume up, volume down, mute, and brightness keys remain available while locked. Volume and brightness change in 5% steps and repeat while held.
 
@@ -610,7 +608,7 @@ Every tag starts with a half-width scroller layout. Width presets follow niri's 
 | <code>Super + Ctrl + Shift + R</code> | Reload configuration |
 | <code>Super + /</code> | Chinese/English keybind cheatsheet |
 
-Capture uses the same <code>Super + P</code>, <code>Super + Ctrl + P</code>, <code>Super + Alt + P</code>, and <code>Print</code> bindings. The Mango backend queries windows and the focused monitor through native IPC. Click a window during area selection, or use <code>screenshot window</code> for window-only selection. Scroller rectangles are clipped to their monitors; hidden tabs and minimized windows are excluded. Cancelling never captures a fallback window.
+Mango uses the same [capture bindings](#capture). The picker excludes minimized windows and hidden tabs, and clips scrolling windows at the monitor edges.
 
 <code>Super + left/right mouse</code> moves/resizes windows; <code>Super + wheel</code> skips empty tags. Natural scrolling, tap-to-click, and disable-while-typing match the existing trackpad settings. Three-finger horizontal swipes navigate occupied tags; four-finger up/down opens/closes overview. Media, microphone mute, and brightness bindings work while locked.
 
@@ -648,7 +646,7 @@ Common shortcuts match Hyprland and niri. Umbriel also supports per-workspace la
 | <code>Super + Alt + J</code>, <code>Super + Ctrl + =/-</code> | Toggle dwindle split direction / increase or decrease master count |
 | <code>Super + S</code> / with <code>Shift</code> / with <code>Ctrl</code>, <code>Super + `</code> | Toggle general scratchpad / move in or out / cycle one window at a time; grave toggles an auto-launching Kitty scratchpad |
 | <code>Super + Alt + =/-/0</code>, <code>Super + Alt + wheel</code> | Pointer-centered native zoom in / out / reset (matching Hyprland) |
-| <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>, <code>Super + Shift + P</code> | Shared <code>screenshot</code> script (area or click-window / frozen / output / all) and color picker |
+| <code>Super + P</code> / <code>Super + Shift + P</code> / <code>Super + Alt + P</code> | Noctalia [capture](#capture) for a region, a picked window or the focused display. Add <code>Ctrl</code> to request freezing. <code>Print</code> captures all displays. |
 | <code>Super + /</code> / <code>Super + Shift + /</code>, <code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> bilingual grouped cheatsheet / reload configuration |
 
 <code>home/umbriel.nix</code> writes the bundled shader presets and pools to <code>~/.config/umbriel/effects.toml</code>. Global effects are off by default. <code>Super + left/right mouse</code> drag/resize and tiled edge resizing are built into Umbriel; three-finger swipes navigate workspaces or pan the strip, while four-finger up/down opens the spread overview and workspace overview. Display settings are managed graphically by the Noctalia [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays) (<code>prponkshe/umbriel-displays</code>) plugin, persisting changes directly to <code>~/.config/umbriel/outputs.toml</code> (including arrangement, HDR/VRR, and watchdog recovery); <code>wlr-randr</code> also works for temporary adjustments.

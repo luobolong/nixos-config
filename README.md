@@ -92,11 +92,10 @@
 │   ├── noctalia-templates.nix         # 桌面和应用模板的默认设置
 │   ├── noctalia-app-themes.nix        # GTK、Kitty、Qt/KDE 主题消费端与首次初始化
 │   ├── templates/                    # 首次登录的回退配色
-│   ├── scripts/                      # 截图、niri、Umbriel 与 Zsh/Lua 脚本
+│   ├── scripts/                      # 窗口点选、niri、Umbriel 与 Zsh/Lua 脚本
 │   └── zsh.nix                       # Zsh、Starship、fzf 和终端工具
 └── packages/
-    ├── default.nix                   # nixpkgs 尚未收录的上游 flake 软件
-    └── patches/                      # 仍需保留的截图交互补丁
+    └── default.nix                   # nixpkgs 尚未收录的上游 flake 软件
 ~~~
 
 少于 10 行的脚本内嵌在对应配置或调用脚本中；其余脚本保存在各目录的 <code>scripts/</code> 下。
@@ -366,7 +365,7 @@ nvd diff /run/current-system result
 
 软件来源顺序为 **nixpkgs → 项目上游 flake → 必要的本地修补**。ChatGPT、Codex、Claude Code、DeepSeek Harness、Noctalia、雾凇拼音及 OBS Bilibili 插件均使用同一份锁定的 nixpkgs。AudioMonitor、bili-danmaku-tui、Turing Screen 和 QQ Wayland 修复使用项目 flake，并让其 nixpkgs 输入跟随系统。更新统一通过 `nix flake update`，不再保留独立安装器、重复包定义和应用专用更新脚本。会话 PATH 优先选择 Nix 用户配置中的命令，之后才查找 `~/.local/bin`，避免旧的独立安装版本抢占。
 
-Codex 和 ChatGPT 的 Tectonic 辅助程序 在锁定的 nixpkgs 中已自带所需的系统库，官方缓存也提供构建产物，因此不再覆盖，直接二进制替换。CC Switch 3.16.5 仍缺少 rusqlite 需要的系统 SQLite，构建会以 `cannot find -lsqlite3` 失败且没有缓存产物，所以 `modules/core.nix` 只保留这一处依赖补丁；nixpkgs 补齐后即可删除。AudioMonitor 上游 flake 仍调用已删除的图标生成脚本，因此保留一处安装修正。截图拖动阈值、只读配置下的 Noctalia 模板钩子、Mango 会话及门户处理仍有实际用途；它们属于当前功能所需的配置，不能仅因使用了覆盖或脚本就删除。Spotify 与 ChatGPT 桌面版基于 Electron，而 <code>NIXOS_OZONE_WL</code> 在此环境只覆盖登录 shell，因此二者的启动包装显式传入 Wayland ozone 参数，避免回退到 XWayland。
+Codex 和 ChatGPT 的 Tectonic 辅助程序 在锁定的 nixpkgs 中已自带所需的系统库，官方缓存也提供构建产物，因此不再覆盖，直接二进制替换。CC Switch 3.16.5 仍缺少 rusqlite 需要的系统 SQLite，构建会以 `cannot find -lsqlite3` 失败且没有缓存产物，所以 `modules/core.nix` 只保留这一处依赖补丁；nixpkgs 补齐后即可删除。AudioMonitor 上游 flake 仍调用已删除的图标生成脚本，因此保留一处安装修正。只读配置下的 Noctalia 模板钩子、Mango 会话及门户处理仍有实际用途；它们属于当前功能所需的配置，不能仅因使用了覆盖或脚本就删除。Spotify 与 ChatGPT 桌面版基于 Electron，而 <code>NIXOS_OZONE_WL</code> 在此环境只覆盖登录 shell，因此二者的启动包装显式传入 Wayland ozone 参数，避免回退到 XWayland。
 
 系统已关闭自动 Nix 垃圾回收，但仍每周执行 store 优化。Snapper 的 <code>root</code>（<code>/</code>）和 <code>home</code>（<code>/home</code>）配置在 <code>modules/snapper.nix</code> 中定义，关闭自动创建和所有自动清理算法，不设置快照保留数量策略。时间线和清理定时器不随系统启动，开机快照和自动备份任务也不启用；快照创建和删除由用户通过 Btrfs Assistant 或 Snapper 手动操作。若修改了用户名或主机名，请同步替换上述属性路径。
 
@@ -401,7 +400,7 @@ Snapper 快照便于本机回滚，但不能替代异机备份。至少应单独
 | 编辑器 | AstroNvim 模板、绝对行号；VS Code 与 JetBrains IDE |
 | 默认程序 | Kitty 终端、Luciole 目录（含 `FileManager1` 服务）、Firefox 网页、VS Code 文本、Okular PDF、Gwenview 图片、mpv 音视频、Ark 压缩包 |
 | 音频 | PipeWire 的 ALSA、32 位 ALSA 与 PulseAudio 兼容层 |
-| Wayland | GTK portal、Mango 的 wlr 门户、Umbriel 专用门户、wl-clipboard、Satty、grim/slurp、nwg-displays、wlr-randr |
+| Wayland | GTK portal、Mango 的 wlr 门户、Umbriel 专用门户、wl-clipboard、Noctalia 截图、nwg-displays、wlr-randr |
 | 网络代理 | 从应用菜单打开 Clash Verge Rev，或运行 `clash-verge`。客户端默认不随登录启动。 |
 
 Clash Verge Rev 通过后台服务管理自己的代理内核。以下命令仅用于单独运行 Mihomo 和 MetaCubeXD。
@@ -504,19 +503,18 @@ noctalia msg plugin kenn/keybind-cheatsheet:data all refresh
 
 #### 截图
 
-| 快捷键 | 动作 |
-|---|---|
-| <code>Super + Shift + P</code> | 取色并复制 |
-| <code>Super + P</code> | 选区截图 |
-| <code>Super + Ctrl + P</code> | 冻结画面后选区截图 |
-| <code>Super + Alt + P</code> | 当前输出截图 |
-| <code>Print</code> | 全部输出截图 |
+Hyprland、niri、Mango 和 Umbriel 统一使用 [Noctalia 标注编辑器](https://docs.noctalia.dev/noctalia/v5.8.0/desktop/screenshots/)。按 <code>Enter</code> 或 <code>Ctrl + C</code> 复制结果，<code>Ctrl + S</code> 额外保存文件，<code>Esc</code> 取消。默认不自动保存。
 
-Hyprland、niri、Mango 和 Umbriel 共用 <code>screenshot</code> 脚本，按当前会话自动选择截图后端。截图流程参考 [HyDE](https://github.com/HyDE-Project/HyDE/blob/master/Configs/.local/lib/hyde/screenshot.sh)：先复制原图到剪贴板，再打开 Satty 标注。Hyprland 选区时也可以单击窗口完成截图；点击时任一方向移动不超过 5 个逻辑像素仍保留窗口选择，超过后才开始框选。
+| 截图范围 | 默认 | 加 Ctrl 冻结 |
+|---|---|---|
+| 拖动选区 | <code>Super + P</code> | <code>Super + Ctrl + P</code> |
+| 点选窗口 | <code>Super + Shift + P</code> | <code>Super + Ctrl + Shift + P</code> |
+| 当前显示器全屏 | <code>Super + Alt + P</code> | <code>Super + Ctrl + Alt + P</code> |
+| 合并所有显示器 | <code>Print</code> | — |
 
-在 Satty 中，<code>Enter</code> / <code>Ctrl + C</code> 复制编辑结果并退出，<code>Ctrl + S</code> 保存到 XDG 图片目录的 <code>Screenshots</code> 子目录并退出，保存后显示通知。仅复制不会自动写入文件；直接关闭编辑器时，剪贴板仍保留原图。
+区域和全屏截图直接调用 Noctalia。三组 <code>P</code> 快捷键默认传入 <code>--no-freeze-screen</code>，加 <code>Ctrl</code> 后改为 <code>--freeze-screen</code>。全屏截图在两种模式下都会立即拍摄。
 
-脚本兼容 HyDE 的 <code>s</code>（选区）、<code>sf</code>（冻结选区）、<code>m</code>（当前输出）、<code>p</code>（全部输出）模式，例如 <code>screenshot sf</code>。追加 <code>--no-annotate</code> 可直接复制并保存，追加 <code>--no-notify</code> 可关闭通知；原有参数及快捷键继续可用。
+只有点选窗口使用 <code>noctalia-pick-window</code>。Hyprland、Mango 和 Umbriel 截取所选窗口在屏幕上的可见矩形，遮挡窗口的内容也会入镜。niri 的选窗预览最多冻结 60 秒，实际截取点击时的窗口内容，打开 Noctalia 前 niri 也会将原图复制到剪贴板。
 
 音量增加、降低、静音和亮度键在锁屏时仍可用；音量与亮度按 5% 调整，并支持按住重复。
 
@@ -610,7 +608,7 @@ Noctalia 的内置模板总开关、<code>hyprland</code>、<code>niri</code>、
 | <code>Super + Ctrl + Shift + R</code> | 重载配置 |
 | <code>Super + /</code> | 中英双语快捷键速查表 |
 
-截图继续使用 <code>Super + P</code>、<code>Super + Ctrl + P</code>、<code>Super + Alt + P</code> 与 <code>Print</code>。Mango 后端通过原生 IPC 获取窗口和焦点显示器；选区时可单击窗口，<code>screenshot window</code> 仅选窗口。滚动窗口越出显示器的部分会裁掉，隐藏标签页和最小化窗口不会进入选窗列表，取消选择不会截图。
+Mango 使用同一组[截图快捷键](#截图)。点选时会排除最小化窗口和隐藏标签页，滚动窗口越出显示器的部分会被裁掉。
 
 <code>Super + 鼠标左/右键</code> 移动/缩放窗口，<code>Super + 滚轮</code> 跳过空标签；触控板自然滚动、轻触点击和打字禁用保持一致。三指左右滑动切换非空标签，四指上/下滑动打开/关闭总览。媒体键、麦克风静音与亮度键可在锁屏时使用。
 
@@ -648,7 +646,7 @@ Noctalia 的 <code>umbriel</code> 内置模板默认开启。<code>home/umbriel.
 | <code>Super + Alt + J</code>、<code>Super + Ctrl + =/-</code> | 切换 Dwindle 分割方向 / 增减 Master 主窗数量 |
 | <code>Super + S</code> / 加 <code>Shift</code> / 加 <code>Ctrl</code>、<code>Super + `</code> | 显隐通用暂存区 / 移入或移出 / 单窗轮换；反引号唤出自动启动的 Kitty 暂存终端 |
 | <code>Super + Alt + =/-/0</code>、<code>Super + Alt + 滚轮</code> | 指针跟随屏幕放大 / 缩小 / 重置（与 Hyprland 习惯一致） |
-| <code>Super + P</code> / <code>Ctrl+P</code> / <code>Alt+P</code> / <code>Print</code>、<code>Super + Shift + P</code> | 共用 <code>screenshot</code> 脚本截图（选区兼选窗 / 冻结选区 / 当前屏 / 全屏）与取色 |
+| <code>Super + P</code> / <code>Super + Shift + P</code> / <code>Super + Alt + P</code> | Noctalia [截图](#截图)，依次为区域、点选窗口、当前屏。加 <code>Ctrl</code> 启用冻结，<code>Print</code> 截取全部屏幕。 |
 | <code>Super + /</code> / <code>Super + Shift + /</code>、<code>Super + Ctrl + Shift + R</code> | Noctalia <code>soul/umbriel-keybinds</code> 中英双语分组快捷键面板 / 手动重载配置 |
 
 内置着色器池由 <code>home/umbriel.nix</code> 生成至 <code>~/.config/umbriel/effects.toml</code>，默认不启用全局特效。<code>Super + 鼠标左/右键</code> 拖动与缩放以及平铺边缘拖动缩放均由 Umbriel 原生提供；三指滑动用于切换工作区或滚动条带，四指上/下滑分别打开窗口展开总览与工作区总览。显示器配置由 Noctalia 的 [Umbriel Displays](https://noctalia.dev/plugins/community/umbriel-displays)（<code>prponkshe/umbriel-displays</code>）插件图形化管理并持久化写入 <code>~/.config/umbriel/outputs.toml</code>（支持分辨率、刷新率、缩放、拖拽排列、HDR/VRR 与防黑屏守护），也可临时使用 <code>wlr-randr</code>。

@@ -117,6 +117,13 @@ hl.layer_rule({
   ignore_alpha = 1.0,
 })
 
+-- Keep the window picker from fading into the captured image.
+hl.layer_rule({
+  name = "screenshot-picker",
+  match = { namespace = "^(selection|wayfreeze)$" },
+  no_anim = true,
+})
+
 -- Let maximized windows reach the working-area edges while keeping panels
 -- visible. The regular 5/10 gaps return automatically after unmaximizing.
 hl.workspace_rule({
@@ -583,29 +590,40 @@ end
 
 bindSpecialWorkspace("S", "S")
 
--- 7. 截图与取色 / Screenshots and colors
--- Screen capture (shared with niri).
-hl.bind(
-  mainMod .. " + SHIFT + P",
-  hl.dsp.exec_cmd("hyprpicker -a"),
-  { description = "拾取屏幕颜色 / Color picker" }
-)
+-- 7. 截图 / Screenshots
 hl.bind(
   mainMod .. " + P",
-  hl.dsp.exec_cmd("screenshot area"),
-  { description = "截图：选取区域或窗口 / Screenshot region or window" }
+  hl.dsp.exec_cmd("noctalia msg screenshot-region --no-freeze-screen --annotate --no-save-to-file --copy-to-clipboard"),
+  { description = "截图：区域 / Screenshot region" }
 )
-hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("screenshot area true"), {
-  description = "截图：冻结画面后选取区域或窗口 / Screenshot frozen region or window",
-})
+hl.bind(
+  mainMod .. " + CTRL + P",
+  hl.dsp.exec_cmd("noctalia msg screenshot-region --freeze-screen --annotate --no-save-to-file --copy-to-clipboard"),
+  { description = "截图：冻结区域 / Screenshot frozen region" }
+)
+hl.bind(
+  mainMod .. " + SHIFT + P",
+  hl.dsp.exec_cmd("noctalia-pick-window --no-freeze-screen --annotate --no-save-to-file --copy-to-clipboard"),
+  { description = "截图：点选窗口 / Screenshot pick window" }
+)
+hl.bind(
+  mainMod .. " + CTRL + SHIFT + P",
+  hl.dsp.exec_cmd("noctalia-pick-window --freeze-screen --annotate --no-save-to-file --copy-to-clipboard"),
+  { description = "截图：冻结后点选窗口 / Screenshot pick window on frozen screen" }
+)
 hl.bind(
   mainMod .. " + ALT + P",
-  hl.dsp.exec_cmd("screenshot output"),
-  { description = "截图：当前显示器 / Screenshot current display" }
+  hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen --no-freeze-screen --annotate --no-save-to-file --copy-to-clipboard"),
+  { description = "截图：全屏（当前显示器） / Screenshot fullscreen on current display" }
+)
+hl.bind(
+  mainMod .. " + CTRL + ALT + P",
+  hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen --freeze-screen --annotate --no-save-to-file --copy-to-clipboard"),
+  { description = "截图：冻结全屏（当前显示器） / Screenshot frozen fullscreen on current display" }
 )
 hl.bind(
   "Print",
-  hl.dsp.exec_cmd("screenshot screen"),
+  hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen --no-freeze-screen --annotate --no-save-to-file --copy-to-clipboard all"),
   { description = "截图：所有显示器 / Screenshot all displays" }
 )
 

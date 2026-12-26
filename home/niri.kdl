@@ -267,13 +267,15 @@ binds {
     Mod+Ctrl+WheelScrollUp   cooldown-ms=150 hotkey-overlay-title="移动窗口列到上方工作区 / Move column to workspace above" { move-column-to-workspace-up; }
 
     // ============================================================
-    // #"截图与取色 / Screenshots and colors"
+    // #"截图 / Screenshots"
     // ============================================================
-    Mod+Shift+P repeat=false hotkey-overlay-title="拾取屏幕颜色 / Color picker" { spawn "hyprpicker" "-a"; }
-    Mod+P repeat=false hotkey-overlay-title="截图：冻结画面后选取区域 / Screenshot frozen region" { spawn "screenshot" "area" "true"; }
-    Mod+Ctrl+P repeat=false hotkey-overlay-title="截图：选择窗口 / Screenshot selected window" { spawn "screenshot" "window"; }
-    Mod+Alt+P repeat=false hotkey-overlay-title="截图：当前显示器 / Screenshot current display" { spawn "screenshot" "output"; }
-    Print repeat=false hotkey-overlay-title="截图：所有显示器 / Screenshot all displays" { spawn "screenshot" "screen"; }
+    Mod+P repeat=false hotkey-overlay-title="截图：区域 / Screenshot region" { spawn "noctalia" "msg" "screenshot-region" "--no-freeze-screen" "--annotate" "--no-save-to-file" "--copy-to-clipboard"; }
+    Mod+Ctrl+P repeat=false hotkey-overlay-title="截图：冻结区域 / Screenshot frozen region" { spawn "noctalia" "msg" "screenshot-region" "--freeze-screen" "--annotate" "--no-save-to-file" "--copy-to-clipboard"; }
+    Mod+Shift+P repeat=false hotkey-overlay-title="截图：点选窗口 / Screenshot pick window" { spawn "noctalia-pick-window" "--no-freeze-screen" "--annotate" "--no-save-to-file" "--copy-to-clipboard"; }
+    Mod+Ctrl+Shift+P repeat=false hotkey-overlay-title="截图：冻结后点选窗口 / Screenshot pick window on frozen screen" { spawn "noctalia-pick-window" "--freeze-screen" "--annotate" "--no-save-to-file" "--copy-to-clipboard"; }
+    Mod+Alt+P repeat=false hotkey-overlay-title="截图：全屏（当前显示器） / Screenshot fullscreen on current display" { spawn "noctalia" "msg" "screenshot-fullscreen" "--no-freeze-screen" "--annotate" "--no-save-to-file" "--copy-to-clipboard"; }
+    Mod+Ctrl+Alt+P repeat=false hotkey-overlay-title="截图：冻结全屏（当前显示器） / Screenshot frozen fullscreen on current display" { spawn "noctalia" "msg" "screenshot-fullscreen" "--freeze-screen" "--annotate" "--no-save-to-file" "--copy-to-clipboard"; }
+    Print repeat=false hotkey-overlay-title="截图：所有显示器 / Screenshot all displays" { spawn "noctalia" "msg" "screenshot-fullscreen" "--no-freeze-screen" "--annotate" "--no-save-to-file" "--copy-to-clipboard" "all"; }
 
     // ============================================================
     // #"媒体与亮度 / Media and brightness"

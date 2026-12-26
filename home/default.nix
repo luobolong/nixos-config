@@ -35,29 +35,6 @@ let
         --add-flags "--enable-wayland-ime=true"
     '';
   };
-  screenshotSlurp = pkgs.slurp.overrideAttrs (oldAttrs: {
-    patches = (oldAttrs.patches or [ ]) ++ [ ../packages/patches/slurp-drag-threshold.patch ];
-  });
-  screenshotGrimblast = pkgs.grimblast.override { slurp = screenshotSlurp; };
-  screenshot = pkgs.writeShellApplication {
-    name = "screenshot";
-    runtimeInputs = with pkgs; [
-      coreutils
-      grim
-      screenshotGrimblast
-      jq
-      libnotify
-      mango
-      niri
-      satty
-      screenshotSlurp
-      umbriel
-      wayfreeze
-      wl-clipboard
-      xdg-user-dirs
-    ];
-    text = builtins.readFile ./scripts/screenshot.sh;
-  };
   niriSmartDirection = pkgs.writeShellApplication {
     name = "niri-smart-direction";
     runtimeInputs = with pkgs; [
@@ -131,11 +108,6 @@ in
 
       # Wayland desktop tools
       wl-clipboard
-      hyprpicker
-      screenshotGrimblast
-      grim
-      screenshotSlurp
-      screenshot
       niriSmartDirection
       toggleGaps
       brightnessctl
@@ -382,36 +354,6 @@ in
   # (pulled in by Niri's portal stack).
   xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".source =
     "${pkgs.luciole}/share/dbus-1/services/dev.noctalia.luciole.FileManager1.service";
-
-  xdg.configFile."satty/config.toml".text = ''
-    [general]
-    fullscreen = false
-    early-exit = ["save", "save-as"]
-    corner-roundness = 12
-    initial-tool = "brush"
-    annotation-size-factor = 1
-    copy-command = "wl-copy --type image/png"
-    actions-on-enter = ["save-to-clipboard", "exit"]
-    actions-on-escape = ["exit"]
-    save-after-copy = false
-
-    [font]
-    # Satty 0.22 misreads Fontconfig's named-instance index for variable Noto CJK.
-    # Use the installed static Sarasa face so Chinese glyphs load correctly.
-    family = "Sarasa Gothic SC"
-    style = "Regular"
-
-    [color-palette]
-    palette = [
-        "#ff0000ff",
-        "#ffaa00ff",
-        "#ffff00ff",
-        "#00cc66ff",
-        "#0088ffff",
-        "#ffffffFF",
-        "#000000FF",
-    ]
-  '';
 
   # Schemas and dictionaries are supplied by fcitx5-rime's rimeDataPkgs.
   xdg.dataFile."fcitx5/rime/default.custom.yaml".text = ''

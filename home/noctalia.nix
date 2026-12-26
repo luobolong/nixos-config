@@ -121,11 +121,28 @@ let
     ];
     text = builtins.readFile ./scripts/noctalia-control-center-centered.sh;
   };
+  pickWindow = pkgs.writeShellApplication {
+    name = "noctalia-pick-window";
+    runtimeInputs = with pkgs; [
+      coreutils
+      grim
+      hyprland
+      jq
+      mango
+      niri
+      noctalia
+      slurp
+      umbriel
+      wayfreeze
+    ];
+    text = builtins.readFile ./scripts/noctalia-pick-window.sh;
+  };
 in
 {
   home.packages = [
     pkgs.bitwarden-cli
     controlCenterCentered
+    pickWindow
   ];
 
   programs.noctalia = {
