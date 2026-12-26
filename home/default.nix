@@ -88,6 +88,7 @@ in
       spotify
       discord
       telegram-desktop
+      wechat
       cc-switch
       luciole
       kdePackages.okular

@@ -126,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798081427,
-        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
+        "lastModified": 1798249372,
+        "narHash": "sha256-yM6W4sQ/zq3zhPxuGWHf+3YWEmdH2kLDiOzrBLToFt4=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
+        "rev": "b6cc56a63aff4bbf35f9b147820d3ff55a4acdce",
         "type": "github"
       },
       "original": {
@@ -146,11 +146,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798122676,
-        "narHash": "sha256-lF2I4O5ydqbqMuEE9nJOMhX74L9tmzEcMR4dYzPh2WI=",
+        "lastModified": 1798273382,
+        "narHash": "sha256-qYdQPttzrS7LeatyavTWwOkditZX9iOA6/CnUpCjUgo=",
         "owner": "SHORiN-KiWATA",
         "repo": "linuxqq-wayland-fix",
-        "rev": "ed7909f85c39e79ba6643565de7c62bb042cf3d6",
+        "rev": "bcdad1966a3f910bf520aa3f24a8fde75845f211",
         "type": "github"
       },
       "original": {
@@ -253,11 +253,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798263775,
-        "narHash": "sha256-yyTftzqah3sW47atDO3BAQ8h88inVVYdSUfNmuk/DFA=",
+        "lastModified": 1798281099,
+        "narHash": "sha256-w/0T4zbCa3l64SH4toUWi2ycY1mlTTuVHHcoN22cwkU=",
         "owner": "DejavuMoe",
         "repo": "TypeDown",
-        "rev": "13f698fedaaa6b693f5d044fd60142ea22a93b34",
+        "rev": "f0196aaaf6b992e236871951844422f85637e268",
         "type": "github"
       },
       "original": {
