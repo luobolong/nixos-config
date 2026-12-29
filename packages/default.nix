@@ -19,7 +19,15 @@
     pkgs.bili-danmaku-tui
       or inputs.bili-danmaku-tui.packages.${pkgs.stdenv.hostPlatform.system}.default;
   roxybrowser = pkgs.callPackage ./roxybrowser.nix { };
-  typedown = inputs.typedown.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  typedown = inputs.typedown.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs {
+    # NSH resolves local dependencies before checking their targets. The Linux
+    # source omits this Windows/macOS extension, so skip its manifest entry too.
+    postPatch = ''
+      ${pkgs.lib.getExe pkgs.jq} 'del(.dependencies["typedown-secrets"] | select(.targets == ["windows", "macos"]))' \
+        nsh.json > nsh.json.tmp
+      mv nsh.json.tmp nsh.json
+    '';
+  };
   vasmax = pkgs.callPackage ./vasmax.nix { };
   xboard-plus = pkgs.callPackage ./xboard-plus/package.nix { };
 
