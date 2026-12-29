@@ -97,6 +97,7 @@ in
       kdePackages.ark
       kdePackages.kio-extras
       firefox
+      extraPackages.roxybrowser
       localsend
       mission-center
       pavucontrol

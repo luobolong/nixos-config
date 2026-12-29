@@ -16,6 +16,8 @@
     ../../modules/mihomo.nix
     ../../modules/secrets.nix
     ../../modules/snapper.nix
+    ../../modules/vasmax.nix
+    ../../modules/xboard-plus.nix
   ];
 
   environment.systemPackages = [ pkgs.disko ];
